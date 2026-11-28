@@ -53,7 +53,7 @@ assert eq.converged and eq.envy_free and eq.walras_law_residual < 1e-9
 
 ```text
 walras Full-Stack 11-Crate Autonomous Economy Benchmark (N = 300 multi-stage tasks)
-Runtime: 40.57 ms | Fisher DRF envy_free=True | Ville SLA alarm=False
+Runtime: 21.62 ms | Fisher DRF envy_free=True | Ville SLA alarm=False
 ----------------------------------------------------------------------------------------
 Architecture                      Total Spend    Exploits    Realized Net Utility
 ----------------------------------------------------------------------------------------

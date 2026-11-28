@@ -51,6 +51,6 @@
     <text x="28" y="192" fill="#10B981" class="mono l4">11-Crate Walrasian Economy             3428.1           0                +13521.9</text>
     <text x="28" y="214" fill="#F87171" class="mono l5">Unpriced Heuristic Stack               4875.0          32                 +3490.0</text>
     <text x="28" y="236" fill="#CBD5E1" class="mono l6">----------------------------------------------------------------------------------------</text>
-    <text x="28" y="258" fill="#6EE7B7" class="mono l7">✓ 3.87x net welfare, 0 exploits vs 32, -29.68% spend (40.57 ms)</text>
+    <text x="28" y="258" fill="#6EE7B7" class="mono l7">✓ 3.87x net welfare, 0 exploits vs 32, -29.68% spend</text>
   </g>
 </svg>
