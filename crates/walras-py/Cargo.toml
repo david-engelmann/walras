@@ -1,0 +1,20 @@
+[package]
+name = "walras-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Python bindings for walras: General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
+publish = false
+
+[lib]
+name = "_walras"
+crate-type = ["cdylib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+walras = { path = "../walras" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "walras"
+version = "0.1.0"
+description = "General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
+readme = "../../README.md"
+requires-python = ">=3.9"
+license = { file = "../../LICENSE" }
+authors = [{ name = "David Engelmann" }]
+keywords = ["general-equilibrium", "fisher-market", "agent-economics", "tatonnement", "resource-allocation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/david-engelmann/walras"
+Repository = "https://github.com/david-engelmann/walras"
+Documentation = "https://github.com/david-engelmann/walras#readme"
+Changelog = "https://github.com/david-engelmann/walras/blob/main/CHANGELOG.md"
+Issues = "https://github.com/david-engelmann/walras/issues"
+
+[tool.maturin]
+python-source = "python"
+module-name = "walras._walras"
+features = ["pyo3/extension-module"]

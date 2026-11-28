@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="walras 11-crate general equilibrium money shot">
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <rect width="960" height="440" rx="16" fill="#0B0F17" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="28" y="35" fill="#F8FAFC" class="sans" font-size="16" font-weight="700">walras — Fisher DRF &amp; 11-Crate General Equilibrium (40.57 ms)</text>
+  <rect x="722" y="16" width="210" height="26" rx="13" fill="#451A03" stroke="#F59E0B" stroke-width="1"/>
+  <text x="827" y="33" text-anchor="middle" fill="#FCD34D" class="mono" font-size="11" font-weight="700">3.87x WELFARE · 0 EXPLOITS</text>
+
+  <!-- Left Card -->
+  <rect x="24" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
+  <text x="44" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">Leontief Fisher DRF Dual Revenue Shares q_j* = p_j* S_j</text>
+
+  <text x="44" y="128" fill="#E2E8F0" class="mono" font-size="11">gpu_sec</text>
+  <rect x="148" y="114" width="112.0" height="20" rx="4" fill="#F59E0B"/>
+  <text x="268.0" y="128" fill="#FCD34D" class="mono" font-size="11" font-weight="700">50.9% rev</text>
+
+  <text x="44" y="176" fill="#E2E8F0" class="mono" font-size="11">review_slots</text>
+  <rect x="148" y="162" width="101.7" height="20" rx="4" fill="#06B6D4"/>
+  <text x="257.7" y="176" fill="#67E8F9" class="mono" font-size="11" font-weight="700">46.2% rev</text>
+
+  <text x="44" y="224" fill="#E2E8F0" class="mono" font-size="11">tokens</text>
+  <rect x="148" y="210" width="6.4" height="20" rx="4" fill="#475569"/>
+  <text x="162.4" y="224" fill="#CBD5E1" class="mono" font-size="11">2.9% (slack → p=0)</text>
+
+  <rect x="44" y="256" width="404" height="86" rx="8" fill="#0F172A" stroke="#1E293B"/>
+  <text x="58" y="280" fill="#6EE7B7" class="mono" font-size="11" font-weight="700">✓ Exact Walras Law: Σ p_j S_j = Σ B_i (res &lt; 1e-12)</text>
+  <text x="58" y="302" fill="#CBD5E1" class="mono" font-size="11">✓ Weighted Envy-Free: max_envy_ratio = 1.0000</text>
+  <text x="58" y="324" fill="#94A3B8" class="mono" font-size="11">✓ Pairwise Frank-Wolfe + Arrow-Debreu Exchange</text>
+
+  <text x="44" y="394" fill="#94A3B8" class="sans" font-size="11">Slack resources hit exact p_j* = 0.0 via simplex drop steps</text>
+
+  <!-- Right Card -->
+  <rect x="490" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
+  <text x="510" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">Full-Stack 11-Crate Economy vs Heuristic Stack (N=300)</text>
+  <line x1="530" y1="345" x2="910" y2="345" stroke="#334155" stroke-width="1.2"/>
+
+  <rect x="590" y="175.5" width="96" height="169.5" rx="5" fill="#10B981"/>
+  <text x="638" y="151.5" text-anchor="middle" fill="#6EE7B7" class="mono" font-size="12.5" font-weight="700">+13.52k</text>
+  <text x="638" y="167.5" text-anchor="middle" fill="#A7F3D0" class="mono" font-size="10.5">0 exploits · -29.68% $</text>
+  <text x="638" y="366" text-anchor="middle" fill="#F8FAFC" class="sans" font-size="12" font-weight="700">11-Crate Economy</text>
+
+  <rect x="760" y="301.3" width="96" height="43.7" rx="5" fill="#EF4444"/>
+  <text x="808" y="277.3" text-anchor="middle" fill="#FCA5A5" class="mono" font-size="12.5" font-weight="700">+3.49k</text>
+  <text x="808" y="293.3" text-anchor="middle" fill="#FECACA" class="mono" font-size="10.5">32 exploits!</text>
+  <text x="808" y="366" text-anchor="middle" fill="#CBD5E1" class="sans" font-size="12">Heuristic Stack</text>
+
+  <text x="514" y="396" fill="#94A3B8" class="sans" font-size="11">All 11 Rust+PyO3 crates execute end-to-end in 80 µs/task</text>
+</svg>
