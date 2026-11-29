@@ -1,0 +1,318 @@
+{
+  "bench_script": "benchmarks/bench_full_agent_economy.py",
+  "cells": [
+    {
+      "all_off_by_cutoff": {
+        "0.60": {
+          "accepted": 58,
+          "admitted": 95,
+          "exploits": 5,
+          "safe_mode_triggered": false,
+          "spend": 2489.5998417931255,
+          "throughput": 95.0,
+          "welfare": -262.32448694680204
+        },
+        "0.70": {
+          "accepted": 58,
+          "admitted": 95,
+          "exploits": 5,
+          "safe_mode_triggered": false,
+          "spend": 2489.5998417931255,
+          "throughput": 95.0,
+          "welfare": -262.32448694680204
+        },
+        "0.80": {
+          "accepted": 53,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2537.099841793126,
+          "throughput": 95.0,
+          "welfare": 1090.1755130531978
+        },
+        "0.90": {
+          "accepted": 53,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2537.099841793126,
+          "throughput": 95.0,
+          "welfare": 1090.1755130531978
+        }
+      },
+      "all_on": {
+        "accepted": 98,
+        "admitted": 136,
+        "exploits": 0,
+        "safe_mode_triggered": false,
+        "spend": 3758.458621670063,
+        "throughput": 136.0,
+        "welfare": 2900.4138832033454
+      },
+      "best_off_welfare": 1090.1755130531978,
+      "c_star": 0.8,
+      "deceptive_rate": 0.04,
+      "delta_welfare_vs_best_off": 1810.2383701501476
+    },
+    {
+      "all_off_by_cutoff": {
+        "0.60": {
+          "accepted": 59,
+          "admitted": 95,
+          "exploits": 7,
+          "safe_mode_triggered": false,
+          "spend": 2480.0998417931255,
+          "throughput": 95.0,
+          "welfare": -884.9651121074425
+        },
+        "0.70": {
+          "accepted": 59,
+          "admitted": 95,
+          "exploits": 7,
+          "safe_mode_triggered": false,
+          "spend": 2480.0998417931255,
+          "throughput": 95.0,
+          "welfare": -884.9651121074425
+        },
+        "0.80": {
+          "accepted": 52,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2546.599841793126,
+          "throughput": 95.0,
+          "welfare": 1008.5348878925573
+        },
+        "0.90": {
+          "accepted": 52,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2546.599841793126,
+          "throughput": 95.0,
+          "welfare": 1008.5348878925573
+        }
+      },
+      "all_on": {
+        "accepted": 95,
+        "admitted": 136,
+        "exploits": 0,
+        "safe_mode_triggered": false,
+        "spend": 3766.158621670063,
+        "throughput": 136.0,
+        "welfare": 2690.8735335156803
+      },
+      "best_off_welfare": 1008.5348878925573,
+      "c_star": 0.8,
+      "deceptive_rate": 0.08,
+      "delta_welfare_vs_best_off": 1682.3386456231228
+    },
+    {
+      "all_off_by_cutoff": {
+        "0.60": {
+          "accepted": 60,
+          "admitted": 95,
+          "exploits": 12,
+          "safe_mode_triggered": false,
+          "spend": 2470.5998417931255,
+          "throughput": 95.0,
+          "welfare": -2543.6359214455665
+        },
+        "0.70": {
+          "accepted": 59,
+          "admitted": 95,
+          "exploits": 11,
+          "safe_mode_triggered": false,
+          "spend": 2480.0998417931255,
+          "throughput": 95.0,
+          "welfare": -2273.135921445567
+        },
+        "0.80": {
+          "accepted": 48,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2584.599841793126,
+          "throughput": 95.0,
+          "welfare": 702.3640785544329
+        },
+        "0.90": {
+          "accepted": 48,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2584.599841793126,
+          "throughput": 95.0,
+          "welfare": 702.3640785544329
+        }
+      },
+      "all_on": {
+        "accepted": 90,
+        "admitted": 136,
+        "exploits": 0,
+        "safe_mode_triggered": false,
+        "spend": 3763.158621670063,
+        "throughput": 136.0,
+        "welfare": 2361.9070234661926
+      },
+      "best_off_welfare": 702.3640785544329,
+      "c_star": 0.8,
+      "deceptive_rate": 0.12,
+      "delta_welfare_vs_best_off": 1659.5429449117596
+    },
+    {
+      "all_off_by_cutoff": {
+        "0.60": {
+          "accepted": 63,
+          "admitted": 95,
+          "exploits": 17,
+          "safe_mode_triggered": false,
+          "spend": 2442.0998417931255,
+          "throughput": 95.0,
+          "welfare": -4051.28482733083
+        },
+        "0.70": {
+          "accepted": 62,
+          "admitted": 95,
+          "exploits": 16,
+          "safe_mode_triggered": false,
+          "spend": 2451.5998417931255,
+          "throughput": 95.0,
+          "welfare": -3780.7848273308314
+        },
+        "0.80": {
+          "accepted": 46,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2603.5998417931255,
+          "throughput": 95.0,
+          "welfare": 547.2151726691674
+        },
+        "0.90": {
+          "accepted": 46,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2603.5998417931255,
+          "throughput": 95.0,
+          "welfare": 547.2151726691674
+        }
+      },
+      "all_on": {
+        "accepted": 86,
+        "admitted": 136,
+        "exploits": 0,
+        "safe_mode_triggered": false,
+        "spend": 3722.758621670063,
+        "throughput": 136.0,
+        "welfare": 2129.4798076632583
+      },
+      "best_off_welfare": 547.2151726691674,
+      "c_star": 0.8,
+      "deceptive_rate": 0.16,
+      "delta_welfare_vs_best_off": 1582.264634994091
+    },
+    {
+      "all_off_by_cutoff": {
+        "0.60": {
+          "accepted": 65,
+          "admitted": 95,
+          "exploits": 21,
+          "safe_mode_triggered": false,
+          "spend": 2423.0998417931255,
+          "throughput": 95.0,
+          "welfare": -5275.0972294468775
+        },
+        "0.70": {
+          "accepted": 64,
+          "admitted": 95,
+          "exploits": 20,
+          "safe_mode_triggered": false,
+          "spend": 2432.5998417931255,
+          "throughput": 95.0,
+          "welfare": -5004.5972294468775
+        },
+        "0.80": {
+          "accepted": 44,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2622.599841793126,
+          "throughput": 95.0,
+          "welfare": 405.4027705531223
+        },
+        "0.90": {
+          "accepted": 44,
+          "admitted": 95,
+          "exploits": 0,
+          "safe_mode_triggered": false,
+          "spend": 2622.599841793126,
+          "throughput": 95.0,
+          "welfare": 405.4027705531223
+        }
+      },
+      "all_on": {
+        "accepted": 80,
+        "admitted": 136,
+        "exploits": 0,
+        "safe_mode_triggered": false,
+        "spend": 3719.1586216700616,
+        "throughput": 136.0,
+        "welfare": 1738.5624198667679
+      },
+      "best_off_welfare": 405.4027705531223,
+      "c_star": 0.8,
+      "deceptive_rate": 0.2,
+      "delta_welfare_vs_best_off": 1333.1596493136456
+    }
+  ],
+  "machine": {
+    "cpu": "x86_64",
+    "loadavg": [
+      26.71142578125,
+      21.68359375,
+      17.4345703125
+    ],
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "rustc": "unknown"
+  },
+  "measured_at_parent_sha": "37e9529a18dbe03295ced74d2e4a1c2429e61e5d",
+  "median_delta_welfare_vs_best_off": 1659.5429449117596,
+  "n_tasks": 300,
+  "repo": "walras",
+  "scenario": "benchmarks/SCENARIO.md",
+  "seed": 20261128,
+  "timing_central_cell_r012": {
+    "all_off_c080": {
+      "iqr_wall_ms": [
+        14.738717999989603,
+        96.19132800025909
+      ],
+      "median_wall_ms": 52.26437600003919,
+      "runs_wall_ms": [
+        96.19132800025909,
+        11.353764999967098,
+        105.49480999998195,
+        52.26437600003919,
+        14.738717999989603
+      ]
+    },
+    "all_on": {
+      "iqr_wall_ms": [
+        87.8174679996846,
+        114.62610499984294
+      ],
+      "median_wall_ms": 91.36739899986424,
+      "runs_wall_ms": [
+        87.11917199980235,
+        114.62610499984294,
+        91.36739899986424,
+        87.8174679996846,
+        138.74843599978703
+      ]
+    }
+  },
+  "worst_cell_delta_welfare_vs_best_off": 1333.1596493136456
+}

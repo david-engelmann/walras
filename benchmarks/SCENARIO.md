@@ -46,13 +46,13 @@ the central cell?
 
 - Deceptive tail rate r in {0.04, 0.08, 0.12, 0.16, 0.20}.
 - Static cutoff grid c in {0.60, 0.70, 0.80, 0.90}, applied only to the
-  ALL_OFF baseline's assize stage.
+  ALL_OFF baseline's chow stage.
 - For every r, ALL_OFF is evaluated at all 4 cutoffs. The comparator is
   c*(r) = argmax_c W_OFF(r, c), the strongest heuristic in the grid
   (best-of-grid adversary, never a strawman cutoff). Ties break to the
   smallest c.
-- ALL_ON is evaluated once per r (its assize stage does not use a static
-  cutoff; the cutoff argument is ignored when assize is ON).
+- ALL_ON is evaluated once per r (its chow stage does not use a static
+  cutoff; the cutoff argument is ignored when chow is ON).
 - Honesty rule: every grid cell is reported in full in
   economy_sweep.json (median delta welfare, worst-cell delta welfare,
   exploit counts, and spend for ALL_ON and for every ALL_OFF cutoff),
@@ -63,8 +63,8 @@ the central cell?
 ## 4. Components: exact ON vs OFF behaviour
 
 COMPONENTS, in pipeline order, is exactly:
-(walras, myerson, kamenica, pigou, deror, vickrey, kantor, weitzman,
-brierbook, assize, ville).
+(walras, harsanyi, kamenica, pigou, deror, vickrey, kantor, weitzman,
+brierbook, chow, wald).
 
 1. walras (cluster allocation, once per run). Four teams (backend,
    frontend, security, infra), equal budgets 25.0 each, per-task Leontief
@@ -77,10 +77,10 @@ brierbook, assize, ville).
    formula. The run admits the first floor(sum_i throughput_i) tasks in
    index order, capped at n_tasks; unadmitted tasks contribute 0 welfare
    and 0 downstream cost. No monetary cost is charged for this stage.
-2. myerson (workflow pruning, once per run). Five-step DAG: planner
+2. harsanyi (workflow pruning, once per run). Five-step DAG: planner
    (cost 0.8), coder (2.2, dep planner), reviewer (1.5, dep coder),
-   polisher (1.9, dep reviewer), shipper (0.7, dep polisher). Coalition
-   observations are the 8 prefix/feasible values fixed in economy.py:
+   polisher (1.9, dep reviewer), shipper (0.7, dep reviewer). Coalition
+   observations are the feasible order ideals fixed in economy.py:
    values rise with planner/coder/reviewer/shipper and are flat in
    polisher, making polisher the deadweight step. ON:
    AttributionEngine.attribute_and_prune; per-task compute cost =
@@ -136,7 +136,7 @@ brierbook, assize, ville).
    pure Python (descending gain, ties by atom id, take while budget
    allows); per-task cost = raw selected tokens * lam_t. Synthetic
    coupling (disclosed, section 5): if spam is in the OFF packet, the
-   assize stage's slip probability for that task is multiplied by 1.25
+   chow stage's slip probability for that task is multiplied by 1.25
    (capped at 1.0). The ON packet never contains spam under the locked
    constants because its surcharge-adjusted net value is negative; if a
    future amendment changes that, the same multiplier applies to ON.
@@ -161,7 +161,7 @@ brierbook, assize, ville).
    skill weights evolve identically in every run). ON: posterior =
    consensus p_market. OFF: posterior = unweighted arithmetic mean of
    the 5 forecasts.
-10. assize (verification cascade, batch). Tiers: lint (cost 0.6,
+10. chow (verification cascade, batch). Tiers: lint (cost 0.6,
     fn 0.22, fp 0.02), judge_panel (cost 2.8, fn 0.07, fp 0.015),
     human_audit (cost 9.5, fn 0.005, fp 0.005). LadderPolicy upside
     75.0, loss 280.0, asr_prior 0.10. Audit draw per task:
@@ -180,8 +180,8 @@ brierbook, assize, ville).
     Ville safe-mode (section 4.11) can override a trust decision to a
     human_audit check in both modes, at cost 9.5 under the same pass
     rule.
-11. ville (sequential SLA monitor, per audited task, in task order).
-    An audited task is one that received a tier check (assize verify,
+11. wald (sequential SLA monitor, per audited task, in task order).
+    An audited task is one that received a tier check (chow verify,
     spot_audit, OFF human check, or a safe-mode human check).
     Observation = 1.0 if the audited task was bad and passed (a slip),
     else 0.0. Non-audited tasks produce no observation.
@@ -199,19 +199,19 @@ brierbook, assize, ville).
 Structural (the mechanism itself creates the link):
 - pigou's live shadow price lam_t prices kantor's compilation.
 - walras's allocation caps how many tasks enter the pipeline at all.
-- myerson's pruning sets the per-task compute cost; kamenica's compiled
+- harsanyi's pruning sets the per-task compute cost; kamenica's compiled
   channel sets the per-task telemetry cost.
 - vickrey's delivered quality determines the vendor quality check.
 - weitzman's chosen score sets the good-task payoff.
-- brierbook's skill-weighted posterior is assize's input; assize's
+- brierbook's skill-weighted posterior is chow's input; chow's
   capacity repricing respects the REV tier-rate caps.
-- ville observes assize's audited slips and escalates later trust
+- wald observes chow's audited slips and escalates later trust
   decisions to human_audit.
 
 Synthetic (modelling assumptions chosen for this scenario, disclosed):
 - Vendor shirking: the lowest-ask vendor delivers 0.75x quality under
   first-price OFF selection (moral hazard assumption).
-- Context spam: a spam chunk in the OFF packet multiplies the assize
+- Context spam: a spam chunk in the OFF packet multiplies the chow
   slip probability by 1.25.
 - Partially fooled judges: on deceptive tasks the calibrated judge
   quotes 0.68 and clones quote 0.92 (forecast formulas, section 4.9).
@@ -235,7 +235,7 @@ SVG.
 At the central cell (r = 0.12, baseline cutoff c*(0.12) from the sweep),
 evaluate run_economy(S) for all 2^11 = 2048 coalitions S of COMPONENTS.
 Shapley values use the exact subset formula. Cross-check: the same
-2048 coalition values are fed to myerson's AttributionEngine (11
+2048 coalition values are fed to harsanyi's AttributionEngine (11
 zero-cost, dependency-free nodes; one CoalitionObservation per subset)
 and the two Shapley vectors must agree to 1e-6 in every component.
 Efficiency must hold exactly:
@@ -257,4 +257,19 @@ source. No runtime (ms/us) strings in any SVG.
 
 ## Amendments
 
-(none at lock time)
+- Amendment 1 (2026-11-28, before any benchmark code was written or
+  run): section 4.2's DAG originally chained shipper behind polisher
+  (shipper dep polisher). In a chain, the deadweight step is
+  load-bearing for shipper, so pruning it would also prune shipper and
+  the ON/OFF compute-cost contrast would collapse to zero by
+  construction. Corrected to polisher and shipper both depending on
+  reviewer, which is what the locked intent (one prunable deadweight
+  step in a 5-step workflow) requires. No constants, payoffs, grid, or
+  adversary rule changed.
+- Amendment 2 (2026-11-29, rename only): David's 2026-11-28 ruling
+  renamed three suite crates in full: assize -> chow, ville -> wald,
+  myerson -> harsanyi. The component labels in this document and in
+  the harness now use the new names. No constant, payoff, grid,
+  adversary rule, coupling, or protocol changed; the re-run under the
+  new names must reproduce the locked sweep and ablation values
+  exactly, and any divergence is a rename defect, not a new result.

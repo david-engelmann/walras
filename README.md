@@ -49,18 +49,20 @@ assert eq.converged and eq.envy_free and eq.walras_law_residual < 1e-9
 
 ## Flagship Benchmark: Full-Stack 11-Crate Autonomous Economy
 
-`benchmarks/bench_full_agent_economy.py` runs all **11** Agent Economics libraries (`walras`, `pigou`, `kantor`, `weitzman`, `vickrey`, `kamenica`, `deror`, `brierbook`, `assize`, `myerson`, `ville`) together across 300 live multi-stage tasks with a 12% deceptive failure tail:
+`benchmarks/bench_full_agent_economy.py` runs all **11** Agent Economics libraries (`walras`, `harsanyi`, `kamenica`, `pigou`, `deror`, `vickrey`, `kantor`, `weitzman`, `brierbook`, `chow`, `wald`) together across 300 multi-stage tasks. The design is locked in `benchmarks/SCENARIO.md` (seed 20261128, common random numbers); the OFF stack is an adversary that picks its best static cutoff per deceptive rate from the full grid, so every comparison is against the strongest baseline, not a strawman.
 
-```text
-walras Full-Stack 11-Crate Autonomous Economy Benchmark (N = 300 multi-stage tasks)
-Runtime: 21.62 ms | Fisher DRF envy_free=True | Ville SLA alarm=False
-----------------------------------------------------------------------------------------
-Architecture                      Total Spend    Exploits    Realized Net Utility
-----------------------------------------------------------------------------------------
-11-Crate Walrasian Economy             3428.1           0                +13521.9
-Unpriced Heuristic Stack               4875.0          32                 +3490.0
-----------------------------------------------------------------------------------------
-Compute & verification spend reduced: 29.68%
+| Deceptive rate | ALL_ON welfare | Best OFF welfare (c* = 0.80) | ΔW | Exploits ON / best OFF |
+| :--- | ---: | ---: | ---: | :--- |
+| 4% | +2900.4 | +1090.2 | +1810.2 | 0 / 0 |
+| 8% | +2690.9 | +1008.5 | +1682.3 | 0 / 0 |
+| 12% | +2361.9 | +702.4 | +1659.5 | 0 / 0 |
+| 16% | +2129.5 | +547.2 | +1582.3 | 0 / 0 |
+| 20% | +1738.6 | +405.4 | +1333.2 | 0 / 0 |
+
+Median ΔW across rates: **+1659.5**. Worst cell: **+1333.2**. ALL_ON wins at every rate, clears 136 of 300 tasks against the OFF stack's 95, and records zero exploits at every rate (the exploit-heavy OFF cells sit at low cutoffs the adversary rejects, down to welfare −5275.1 with 21 exploits at c = 0.60, r = 20%). The priced stack spends more on verification than the baseline (3763.2 vs 2584.6 at r = 12%) and wins on welfare anyway.
+
+`benchmarks/bench_crate_ablation.py` evaluates all **2,048 coalitions** of the 11 crates at the central rate: W(ALL_ON) = +2361.9, W(ALL_OFF) = +702.4, Shapley efficiency error 5.2e-12, cross-checked against the `harsanyi` crate's own Shapley engine to 2.3e-12. Largest Shapley values: `walras` +875.1, `brierbook` +259.6, `vickrey` +227.2, `harsanyi` +219.4. `pigou` is honestly negative in this economy (−293.9): its congestion tolls cost more than the contention they prevent at this load. Strongest synergy: `brierbook` + `chow` (+465.8). Every number above traces to `benchmarks/results/economy_sweep.json` and `benchmarks/results/crate_ablation.json`.
+
 ```
 
 ---
@@ -69,14 +71,14 @@ Compute & verification spend reduced: 29.68%
 
 | Library | Mechanism | Production Problem Solved |
 | :--- | :--- | :--- |
-| [**`assize`**](https://github.com/david-engelmann/assize) | Costly State Verification & Bellman Cascades | Routes noisy inspection tiers & Stackelberg spot audits (`-75.0%` cost vs. static cutoff). |
-| [**`ville`**](https://github.com/david-engelmann/ville) | Anytime-Valid Betting E-Processes & A/B | Sequential evals, drift detectors & `e-BH` FDR (`-63.6%` samples, valid $\alpha \le 5\%$). |
+| [**`chow`**](https://github.com/david-engelmann/chow) | Costly State Verification & Bellman Cascades | Routes noisy inspection tiers & Stackelberg spot audits (`-75.0%` cost vs. static cutoff). |
+| [**`wald`**](https://github.com/david-engelmann/wald) | Anytime-Valid Betting E-Processes & A/B | Sequential evals, drift detectors & `e-BH` FDR (`-63.6%` samples, valid $\alpha \le 5\%$). |
 | [**`brierbook`**](https://github.com/david-engelmann/brierbook) | Cholesky Correlation LMSR & Truth Serum | Discounts correlated LLM judge clones + small-$N$ RBTS (`82.2%` vs. `63.0%` majority vote). |
 | [**`kantor`**](https://github.com/david-engelmann/kantor) | Picard Min-Cut & Shadow-Price Context Compiler | Exact DAG ancestor closures with KV-cache & spam pricing (`100.3%` util @ `19.0%` cost). |
 | [**`deror`**](https://github.com/david-engelmann/deror) | Karma Clearinghouse, Bundles & Cycle Netting | Non-monetary Gale-Shapley / Walrasian locks & deadlock swaps (`1.0 ep` p99, `0` lockouts). |
 | [**`pigou`**](https://github.com/david-engelmann/pigou) | EIP-1559 Congestion Tolls & Naor Admission | Multi-resource token base-fees & queue tolls (`0` HTTP 429 storms, live `kantor` $\lambda_t$). |
 | [**`weitzman`**](https://github.com/david-engelmann/weitzman) | Pandora's Box Optimal Sequential Search | Exact reservation-price Best-of-$N$ & DAG probing (`>55%` compute saved vs. fixed Best-of-$N$). |
-| [**`myerson`**](https://github.com/david-engelmann/myerson) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
+| [**`harsanyi`**](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
 | [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
 | [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
 | **`walras`** *(this repo)* | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
