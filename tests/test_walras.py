@@ -171,3 +171,47 @@ def test_arrow_debreu_gains_from_trade_over_autarky() -> None:
         u_aut = math.prod(a.endowments[r] ** (a.preferences[r] / 1.0) for r in ("g1", "g2"))
         assert u_eq >= u_aut * (1.0 - 1e-6), f"{a.id}: trade utility {u_eq} < autarky {u_aut}"
     assert abs(eq.walras_law_residual) <= 1e-3
+
+
+def test_ces_cobb_douglas_closed_form_and_certificate() -> None:
+    market = walras.FisherMarket({"cpu": 9.0, "gpu": 6.0}, max_iter=100_000, tol=1e-12)
+    buyers = [
+        walras.CesAgentDemand("a", 30.0, {"cpu": 2.0, "gpu": 1.0}, 0.0),
+        walras.CesAgentDemand("b", 12.0, {"cpu": 1.0, "gpu": 3.0}, 0.0),
+    ]
+    eq = market.clear_ces(buyers)
+    assert eq.converged
+    # Cobb-Douglas closed form: p_cpu = 23/9, p_gpu = 19/6.
+    assert abs(eq.prices["cpu"] - 23.0 / 9.0) <= 1e-9
+    assert abs(eq.prices["gpu"] - 19.0 / 6.0) <= 1e-9
+    assert eq.kkt_gap <= 1e-10
+
+
+def test_ces_complements_clear_and_linear_certificate() -> None:
+    market = walras.FisherMarket({"cpu": 10.0, "gpu": 4.0}, max_iter=100_000, tol=1e-11)
+    buyers = [
+        walras.CesAgentDemand("a", 40.0, {"cpu": 1.0, "gpu": 1.0}, -2.0),
+        walras.CesAgentDemand("b", 15.0, {"cpu": 2.0, "gpu": 0.5}, -0.5),
+    ]
+    eq = market.clear_ces(buyers)
+    assert eq.converged
+    assert eq.kkt_gap <= 1e-8
+    for res, supply in (("cpu", 10.0), ("gpu", 4.0)):
+        used = sum(eq.allocations[b.id][res] for b in buyers)
+        assert abs(used - supply) <= 1e-6 * supply
+    # The linear solver now exports its certificate too.
+    lin = market.clear_linear(
+        [
+            walras.AgentDemand("a", 40.0, {"cpu": 1.0, "gpu": 1.0}),
+            walras.AgentDemand("b", 15.0, {"cpu": 2.0, "gpu": 0.5}),
+        ]
+    )
+    assert lin.converged
+    assert lin.kkt_gap <= 1e-7
+
+
+def test_ces_rho_validation() -> None:
+    with pytest.raises(ValueError):
+        walras.CesAgentDemand("a", 10.0, {"cpu": 1.0}, 1.0)
+    with pytest.raises(ValueError):
+        walras.CesAgentDemand("a", 10.0, {"cpu": 1.0}, float("nan"))

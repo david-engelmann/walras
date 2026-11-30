@@ -1,9 +1,27 @@
 {
   "bench_script": "benchmarks/bench_full_agent_economy.py",
   "economy_sweep": "benchmarks/results/economy_sweep.json",
+  "fisher_ces": {
+    "converged": true,
+    "iterations": 39,
+    "kkt_gap": 8.46276452183181e-12,
+    "prices": {
+      "CTX": 6.042504795741021e-05,
+      "GPU": 0.028833694870031845,
+      "REV": 0.454944289205061
+    },
+    "rho": -1.0,
+    "utilities": {
+      "backend": 10.315229577420844,
+      "frontend": 16.630494438225366,
+      "infra": 10.711154614185007,
+      "security": 9.670845098512427
+    }
+  },
   "fisher_leontief": {
     "converged": true,
     "envy_free": true,
+    "kkt_gap": 0.0,
     "prices": {
       "CTX": 0.0,
       "GPU": 0.02695593132739855,
@@ -29,31 +47,31 @@
     "walras_law_residual": 0.0
   },
   "iqr_wall_ms": [
-    87.8174679996846,
-    114.62610499984294
+    95.72988200011423,
+    111.12128899981144
   ],
   "machine": {
     "cpu": "x86_64",
     "loadavg": [
-      26.71142578125,
-      21.68359375,
-      17.4345703125
+      18.9990234375,
+      16.55712890625,
+      11.83837890625
     ],
     "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
     "python": "3.12.3",
     "rustc": "unknown"
   },
-  "measured_at_parent_sha": "37e9529a18dbe03295ced74d2e4a1c2429e61e5d",
-  "median_library_ms": 91.36739899986424,
-  "median_wall_ms": 91.36739899986424,
+  "measured_at_parent_sha": "115d3d3d2233a3d9bbef6a01c87c8347b1dd0785",
+  "median_library_ms": 104.04198100013673,
+  "median_wall_ms": 104.04198100013673,
   "repo": "walras",
   "runs_wall_ms": [
-    87.11917199980235,
-    114.62610499984294,
-    91.36739899986424,
-    87.8174679996846,
-    138.74843599978703
+    87.26268999998865,
+    95.72988200011423,
+    104.04198100013673,
+    199.89500800011228,
+    111.12128899981144
   ],
   "stdout": "walras Full-Stack 11-Crate Autonomous Economy \u2014 Pre-Registered Sweep (N = 300 tasks)\n     r   c*(r)         W_ON    W_bestOFF           dW   Expl_ON  Expl_OFF    Spend_ON   Spend_OFF\n  0.04    0.80       2900.4       1090.2       1810.2         0         0      3758.5      2537.1\n  0.08    0.80       2690.9       1008.5       1682.3         0         0      3766.2      2546.6\n  0.12    0.80       2361.9        702.4       1659.5         0         0      3763.2      2584.6\n  0.16    0.80       2129.5        547.2       1582.3         0         0      3722.8      2603.6\n  0.20    0.80       1738.6        405.4       1333.2         0         0      3719.2      2622.6\nMedian dW vs best_OFF across rates: +1659.5 | Worst-cell dW: +1333.2\n",
-  "version": "0.1.0"
+  "version": "0.4.0"
 }

@@ -2,6 +2,7 @@
 
 from ._walras import (
     AgentDemand,
+    CesAgentDemand,
     ExchangeAgent,
     FisherMarket,
     MarketEquilibrium,
@@ -10,6 +11,7 @@ from ._walras import (
 
 __all__ = [
     "AgentDemand",
+    "CesAgentDemand",
     "ExchangeAgent",
     "FisherMarket",
     "MarketEquilibrium",

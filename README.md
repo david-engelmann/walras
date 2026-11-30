@@ -67,6 +67,14 @@ Median ΔW across rates: **+1659.5**. Worst cell: **+1333.2**. ALL_ON wins at ev
 
 ---
 
+## Equilibrium Certificates and CES Clearing (0.4.0)
+
+Every solver now exports a `kkt_gap` certificate on `MarketEquilibrium`: a relative KKT residual at the returned state, where `0.0` is an exact equilibrium. For the Fisher solvers it is the worst buyer's relative bang-per-buck / duality gap (no buyer could gain more than that fraction by re-optimizing at the returned prices); for Arrow–Debreu it is the final fixed-point share movement. A run that hits its iteration cap reports a large `kkt_gap` instead of silently passing, and the Phase 2 oracle suite asserts the certificate is small exactly when the solver claims convergence, and large when it cannot converge.
+
+`FisherMarket.clear_ces` clears CES Fisher markets, $u_i(x) = (\sum_j \alpha_{ij} x_j^{\rho_i})^{1/\rho_i}$ with per-buyer $\rho_i < 1$ ($\rho_i = 0$ is the Cobb–Douglas limit, whose closed-form prices the test suite checks exactly), via damped proportional response. The damping matters: raw proportional response enters a limit cycle on strongly complementary markets (at $\rho = -2$ its gap stalls at 0.297 forever), while the geometrically damped update has the same fixed point and converges in tens of iterations. Returned allocations are verified in tests against the independent closed-form CES demand system at the returned prices. The benchmark's `fisher_ces` block in `benchmarks/results/latest.json` records the $\rho = -1$ clearing of the flagship market with its certificate.
+
+---
+
 ## The Agent Economics Suite
 
 | Library | Mechanism | Production Problem Solved |

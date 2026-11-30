@@ -2,6 +2,43 @@
 
 All notable changes to `walras` are documented in this file.
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- `kkt_gap` equilibrium certificate on `MarketEquilibrium` (all solver
+  families, `#[serde(default)]` so pre-0.4.0 payloads still load). For
+  the Fisher solvers it is the relative bang-per-buck / duality gap at
+  the returned state — the linear solver's internal convergence metric
+  and the Leontief solver's exact dual gap `max_j g_j - 1`, now
+  exported and recomputed at the terminal state; for Arrow–Debreu it
+  is the final fixed-point share movement of the expenditure-share
+  iteration. A run that exhausts its iteration cap now reports a large
+  certificate instead of an unqualified result.
+- CES Fisher clearing: `FisherMarket.clear_ces` with per-buyer
+  `CesAgentDemand { rho }` ($\rho < 1$; $\rho = 0$ is the Cobb–Douglas
+  limit), solved by proportional response with geometric (log-space,
+  eta = 1/2) damping. The damping is load-bearing: raw proportional
+  response enters a limit cycle on strongly complementary markets
+  (measured: at $\rho = -2$ the gap stalls at 0.297 through 2,000,000
+  iterations), while the damped update has the same fixed point and
+  converges in tens of iterations. New error variant
+  `WalrasError::InvalidCesRho`; `clear_ces` re-validates hand-assembled
+  demands so a struct built without `CesAgentDemand::new` cannot smuggle
+  an invalid $\rho$ past the solver.
+- Oracles (`crates/walras/tests/phase2_ces.rs`, 6 tests): CES
+  allocations on 30 random mixed-$\rho$ markets reproduce the
+  independent closed-form CES demand system at the returned prices and
+  clear every market; $\rho = 0$ reproduces the Cobb–Douglas closed-form
+  prices exactly; symmetric CES buyers split evenly; certificates are
+  $\le 10^{-7}$ on converged linear/Leontief/Arrow–Debreu equilibria
+  and $> 10^{-3}$ on a deliberately non-converged run (the certificate
+  must be able to fail); $\rho$ validation in Rust and Python.
+  Benchmark refreshed: the Chunk B sweep reproduces exactly (median
+  $\Delta W$ +1659.5, worst cell +1333.2) and `latest.json` gains a
+  `fisher_ces` block ($\rho = -1$ clearing of the flagship market,
+  kkt_gap 8.5e-12) plus the Leontief certificate. Test counts:
+  **18 Rust** (2 unit + 16 integration, plus 1 doc test), **13 Python**.
+
 ## [Unreleased]
 
 ### Added

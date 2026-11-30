@@ -185,13 +185,30 @@ def main() -> None:
         "converged": eq.converged,
         "envy_free": eq.envy_free,
         "walras_law_residual": eq.walras_law_residual,
+        "kkt_gap": eq.kkt_gap,
+    }
+
+    # CES (rho = -1) clearing of the same market, with its certificate.
+    ces_eq = _walras.FisherMarket(dict(supplies), max_iter=100_000, tol=1e-11).clear_ces(
+        [
+            _walras.CesAgentDemand(team, 25.0, dict(demands[team]), -1.0)
+            for team in demands
+        ]
+    )
+    ces_block = {
+        "rho": -1.0,
+        "prices": ces_eq.prices,
+        "utilities": ces_eq.utilities,
+        "converged": ces_eq.converged,
+        "kkt_gap": ces_eq.kkt_gap,
+        "iterations": ces_eq.iterations,
     }
 
     table = "\n".join(lines)
     latest = {
         "bench_script": "benchmarks/bench_full_agent_economy.py",
         "repo": "walras",
-        "version": "0.1.0",
+        "version": "0.4.0",
         "machine": machine,
         "measured_at_parent_sha": _git_sha(),
         "median_wall_ms": timing["all_on"]["median_wall_ms"],
@@ -201,6 +218,7 @@ def main() -> None:
         "stdout": table + "\n",
         "economy_sweep": "benchmarks/results/economy_sweep.json",
         "fisher_leontief": fisher_block,
+        "fisher_ces": ces_block,
     }
     (RESULTS / "latest.json").write_text(json.dumps(latest, indent=2, sort_keys=True) + "\n")
     print(table)

@@ -49,6 +49,48 @@ impl AgentDemand {
 
 #[pyclass(module = "walras._walras", frozen)]
 #[derive(Clone)]
+pub struct CesAgentDemand {
+    pub(crate) inner: core::CesAgentDemand,
+}
+
+#[pymethods]
+impl CesAgentDemand {
+    #[new]
+    fn new(id: String, budget: f64, weights: BTreeMap<String, f64>, rho: f64) -> PyResult<Self> {
+        let inner = core::CesAgentDemand::new(id, budget, weights, rho).map_err(to_py_err)?;
+        Ok(Self { inner })
+    }
+
+    #[getter]
+    fn id(&self) -> &str {
+        &self.inner.id
+    }
+
+    #[getter]
+    fn budget(&self) -> f64 {
+        self.inner.budget
+    }
+
+    #[getter]
+    fn weights(&self) -> BTreeMap<String, f64> {
+        self.inner.weights.clone()
+    }
+
+    #[getter]
+    fn rho(&self) -> f64 {
+        self.inner.rho
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CesAgentDemand(id={:?}, budget={}, rho={})",
+            self.inner.id, self.inner.budget, self.inner.rho
+        )
+    }
+}
+
+#[pyclass(module = "walras._walras", frozen)]
+#[derive(Clone)]
 pub struct ExchangeAgent {
     pub(crate) inner: core::ExchangeAgent,
 }
@@ -143,6 +185,11 @@ impl MarketEquilibrium {
         self.inner.converged
     }
 
+    #[getter]
+    fn kkt_gap(&self) -> f64 {
+        self.inner.kkt_gap
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "MarketEquilibrium(converged={}, envy_free={}, iterations={}, nash_sw={:.4})",
@@ -193,6 +240,18 @@ impl FisherMarket {
         Ok(MarketEquilibrium { inner })
     }
 
+    fn clear_ces(
+        &self,
+        py: Python<'_>,
+        buyers: Vec<CesAgentDemand>,
+    ) -> PyResult<MarketEquilibrium> {
+        let core_buyers: Vec<core::CesAgentDemand> = buyers.into_iter().map(|b| b.inner).collect();
+        let inner = py
+            .allow_threads(|| self.inner.clear_ces(&core_buyers))
+            .map_err(to_py_err)?;
+        Ok(MarketEquilibrium { inner })
+    }
+
     fn to_bytes<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
         PyBytes::new(py, &self.inner.to_bytes())
     }
@@ -236,6 +295,7 @@ fn clear_arrow_debreu(
 #[pymodule]
 fn _walras(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<AgentDemand>()?;
+    m.add_class::<CesAgentDemand>()?;
     m.add_class::<ExchangeAgent>()?;
     m.add_class::<MarketEquilibrium>()?;
     m.add_class::<FisherMarket>()?;

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "walras"
-version = "0.1.0"
+version = "0.4.0"
 description = "General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
 readme = "../../README.md"
 requires-python = ">=3.9"

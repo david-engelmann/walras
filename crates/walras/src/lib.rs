@@ -61,6 +61,8 @@ pub enum WalrasError {
     UnwantedOrZeroEndowmentResource(String),
     #[error("invalid solver parameters: max_iter={max_iter}, tol={tol}")]
     InvalidSolverParams { max_iter: usize, tol: f64 },
+    #[error("invalid CES rho for agent '{id}': {value} (must be finite and < 1)")]
+    InvalidCesRho { id: String, value: f64 },
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -106,6 +108,43 @@ impl AgentDemand {
             id,
             budget,
             weights,
+        })
+    }
+}
+
+/// CES (constant elasticity of substitution) demand profile for
+/// [`FisherMarket::clear_ces`]: utility
+/// $u_i(x) = (\sum_j \alpha_{ij} x_j^{\rho_i})^{1/\rho_i}$ for
+/// $\rho_i \ne 0$, with $\rho_i = 0$ read as the Cobb–Douglas limit.
+/// $\rho_i < 1$ keeps the utility concave (an equilibrium exists and
+/// proportional response converges to it); $\rho_i \to 1$ approaches
+/// the linear case and $\rho_i \to -\infty$ the Leontief case.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CesAgentDemand {
+    pub id: String,
+    pub budget: f64,
+    pub weights: BTreeMap<String, f64>,
+    pub rho: f64,
+}
+
+impl CesAgentDemand {
+    pub fn new(
+        id: impl Into<String>,
+        budget: f64,
+        weights: BTreeMap<String, f64>,
+        rho: f64,
+    ) -> Result<Self, WalrasError> {
+        let id = id.into();
+        // Budget and weight validation is shared with AgentDemand.
+        AgentDemand::new(&id, budget, weights.clone())?;
+        if !rho.is_finite() || rho >= 1.0 {
+            return Err(WalrasError::InvalidCesRho { id, value: rho });
+        }
+        Ok(Self {
+            id,
+            budget,
+            weights,
+            rho,
         })
     }
 }
@@ -184,6 +223,16 @@ pub struct MarketEquilibrium {
     pub max_envy_ratio: f64,
     pub iterations: usize,
     pub converged: bool,
+    /// Equilibrium certificate: the solver family's KKT residual at the
+    /// returned state, on a relative scale where `0.0` is an exact
+    /// equilibrium. For the Fisher solvers (linear, Leontief, CES) this
+    /// is the relative bang-per-buck / duality gap: no buyer could gain
+    /// more than this fraction by re-optimizing at the returned prices.
+    /// For Arrow–Debreu it is the final fixed-point share movement of
+    /// the expenditure-share iteration. `#[serde(default)]` keeps
+    /// pre-0.4.0 payloads loadable (they read back as `0.0`).
+    #[serde(default)]
+    pub kkt_gap: f64,
 }
 
 /// Eisenberg–Gale Fisher Market solver supporting both Linear substitutable utilities and
@@ -441,6 +490,27 @@ impl FisherMarket {
             }
         }
 
+        // KKT certificate at the returned state: the worst buyer's
+        // relative bang-per-buck gap (ideal utility at the best
+        // v_ij / p_j versus realized utility).
+        let mut kkt_gap = 0.0_f64;
+        for i in 0..n {
+            let mut best_bpb = 0.0_f64;
+            for j in 0..m {
+                let bpb = v_mat[i * m + j] / prices[j].max(1e-300);
+                if bpb > best_bpb {
+                    best_bpb = bpb;
+                }
+            }
+            let ideal = budgets[i] * best_bpb;
+            if ideal > 0.0 {
+                let rel = ((ideal - utils[i]) / ideal).max(0.0);
+                if rel > kkt_gap {
+                    kkt_gap = rel;
+                }
+            }
+        }
+
         Ok(self.pack_equilibrium(
             buyers,
             &budgets,
@@ -456,6 +526,7 @@ impl FisherMarket {
             },
             iterations,
             converged,
+            kkt_gap,
         ))
     }
 
@@ -604,23 +675,25 @@ impl FisherMarket {
             }
         }
 
-        // Final KKT verification at terminal q_shares
-        if !converged {
-            let mut g_max = 0.0_f64;
-            for j in 0..m {
-                let mut gj = 0.0_f64;
-                for i in 0..n {
-                    let mut ci = 0.0_f64;
-                    for k in 0..m {
-                        ci += r_mat[i * m + k] * q_shares[k];
-                    }
-                    gj += (budgets[i] / ci.max(1e-300)) * r_mat[i * m + j];
+        // Final KKT verification at terminal q_shares; the duality gap
+        // max_j g_j - 1 is also the exported equilibrium certificate.
+        let mut g_max = 0.0_f64;
+        for j in 0..m {
+            let mut gj = 0.0_f64;
+            for i in 0..n {
+                let mut ci = 0.0_f64;
+                for k in 0..m {
+                    ci += r_mat[i * m + k] * q_shares[k];
                 }
-                if gj > g_max {
-                    g_max = gj;
-                }
+                gj += (budgets[i] / ci.max(1e-300)) * r_mat[i * m + j];
             }
-            converged = (g_max - 1.0).max(0.0) <= self.tol;
+            if gj > g_max {
+                g_max = gj;
+            }
+        }
+        let kkt_gap = (g_max - 1.0).max(0.0);
+        if !converged {
+            converged = kkt_gap <= self.tol;
         }
 
         let prices: Vec<f64> = (0..m).map(|j| q_shares[j] / self.res_vals[j]).collect();
@@ -659,6 +732,218 @@ impl FisherMarket {
             },
             iterations,
             converged,
+            kkt_gap,
+        ))
+    }
+
+    /// Solve a CES Fisher Market equilibrium
+    /// ($u_i(x) = (\sum_j \alpha_{ij} x_j^{\rho_i})^{1/\rho_i}$, with
+    /// $\rho_i = 0$ read as Cobb–Douglas) via proportional response
+    /// dynamics: each buyer re-allocates spending in proportion to
+    /// $\alpha_{ij} x_{ij}^{\rho_i}$, the marginal-utility-weighted
+    /// share, whose fixed point is exactly the KKT point of the CES
+    /// Eisenberg–Gale program. The update is damped geometrically
+    /// (log-space, eta = 1/2): raw proportional response cycles on
+    /// strongly complementary (rho << 0) markets, while the damped
+    /// update has the same fixed point and converges on both sides of
+    /// rho = 0. The exported `kkt_gap` is the relative
+    /// marginal-utility-per-dollar spread at the returned state, the
+    /// same certificate family as the linear solver's.
+    #[allow(clippy::needless_range_loop)]
+    pub fn clear_ces(&self, buyers: &[CesAgentDemand]) -> Result<MarketEquilibrium, WalrasError> {
+        // Reuse the linear demand validation by projecting onto AgentDemand.
+        let projected: Vec<AgentDemand> = buyers
+            .iter()
+            .map(|b| AgentDemand {
+                id: b.id.clone(),
+                budget: b.budget,
+                weights: b.weights.clone(),
+            })
+            .collect();
+        let (budgets, a_mat) = self.parse_demands(&projected)?;
+        let n = buyers.len();
+        let m = self.res_names.len();
+        let mut rhos = vec![0.0_f64; n];
+        for (i, b) in buyers.iter().enumerate() {
+            CesAgentDemand::new(&b.id, b.budget, b.weights.clone(), b.rho)?;
+            rhos[i] = b.rho;
+        }
+        for j in 0..m {
+            let col_sum: f64 = (0..n).map(|i| a_mat[i * m + j]).sum();
+            if col_sum <= 0.0 {
+                return Err(WalrasError::UnwantedOrZeroEndowmentResource(
+                    self.res_names[j].clone(),
+                ));
+            }
+        }
+
+        // CES utility of buyer i at allocation row x_row.
+        let ces_u = |i: usize, x_row: &[f64]| -> f64 {
+            let rho = rhos[i];
+            if rho == 0.0 {
+                // Cobb-Douglas limit with normalized weights.
+                let tot: f64 = (0..m).map(|j| a_mat[i * m + j]).sum();
+                let mut ln_u = 0.0_f64;
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a > 0.0 {
+                        ln_u += (a / tot) * x_row[j].max(1e-300).ln();
+                    }
+                }
+                ln_u.exp()
+            } else {
+                let mut s = 0.0_f64;
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a > 0.0 {
+                        s += a * x_row[j].max(1e-300).powf(rho);
+                    }
+                }
+                s.max(1e-300).powf(1.0 / rho)
+            }
+        };
+
+        // KKT gap at a bid state: the relative spread of marginal
+        // utility per dollar mu_ij = alpha_ij x_ij^{rho-1} / p_j around
+        // its spending-weighted mean, worst buyer. (The common factor
+        // U_i^{1-rho} in the true marginal utility cancels in the ratio.)
+        let gap_at = |bids: &[f64], prices: &[f64]| -> f64 {
+            let mut worst = 0.0_f64;
+            for i in 0..n {
+                let rho = rhos[i];
+                let mut mu_max = 0.0_f64;
+                let mut mu_mean = 0.0_f64;
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a <= 0.0 {
+                        continue;
+                    }
+                    let p_j = prices[j].max(1e-300);
+                    let x_ij = bids[i * m + j] / p_j;
+                    let mu = a * x_ij.max(1e-300).powf(rho - 1.0) / p_j;
+                    if mu > mu_max {
+                        mu_max = mu;
+                    }
+                    mu_mean += bids[i * m + j] * mu;
+                }
+                mu_mean /= budgets[i];
+                if mu_max > 0.0 {
+                    let rel = ((mu_max - mu_mean) / mu_max).max(0.0);
+                    if rel > worst {
+                        worst = rel;
+                    }
+                }
+            }
+            worst
+        };
+
+        // Initialize bids proportional to weights.
+        let mut bids = vec![0.0_f64; n * m];
+        for i in 0..n {
+            let row_sum: f64 = a_mat[i * m..(i + 1) * m].iter().sum();
+            for j in 0..m {
+                bids[i * m + j] = budgets[i] * (a_mat[i * m + j] / row_sum);
+            }
+        }
+        let mut prices = vec![0.0_f64; m];
+        let mut converged = false;
+        let mut iterations = 0usize;
+
+        for it in 1..=self.max_iter {
+            iterations = it;
+            prices.fill(0.0);
+            for i in 0..n {
+                for j in 0..m {
+                    prices[j] += bids[i * m + j];
+                }
+            }
+            for j in 0..m {
+                prices[j] /= self.res_vals[j];
+            }
+            if gap_at(&bids, &prices) <= self.tol {
+                converged = true;
+                break;
+            }
+            // Damped proportional response:
+            // b_ij <- B_i * alpha_ij x_ij^rho / sum_k alpha_ik x_ik^rho,
+            // applied geometrically (log-space damping, eta = 1/2). Raw
+            // proportional response cycles on strongly complementary
+            // (rho << 0) markets; the damped update has the same fixed
+            // point and converges on both sides of rho = 0.
+            let mut next = vec![0.0_f64; n * m];
+            for i in 0..n {
+                let rho = rhos[i];
+                let mut raw = vec![0.0_f64; m];
+                let mut denom = 0.0_f64;
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a > 0.0 {
+                        let x_ij = bids[i * m + j] / prices[j].max(1e-300);
+                        let w = (a * x_ij.max(1e-300).powf(rho)).min(1e300);
+                        raw[j] = w;
+                        denom += w;
+                    }
+                }
+                if denom > 0.0 {
+                    for j in 0..m {
+                        let target = budgets[i] * raw[j] / denom;
+                        let cur = bids[i * m + j];
+                        next[i * m + j] = if cur > 0.0 && target > 0.0 {
+                            (0.5 * cur.ln() + 0.5 * target.ln()).exp()
+                        } else {
+                            target
+                        };
+                    }
+                    // Renormalize to the budget (geometric damping does
+                    // not preserve the row sum exactly).
+                    let row: f64 = next[i * m..(i + 1) * m].iter().sum();
+                    if row > 0.0 {
+                        for j in 0..m {
+                            next[i * m + j] *= budgets[i] / row;
+                        }
+                    }
+                } else {
+                    next[i * m..(i + 1) * m].copy_from_slice(&bids[i * m..(i + 1) * m]);
+                }
+            }
+            bids = next;
+        }
+
+        // Finalize at the terminal bids.
+        prices.fill(0.0);
+        for i in 0..n {
+            for j in 0..m {
+                prices[j] += bids[i * m + j];
+            }
+        }
+        for j in 0..m {
+            prices[j] /= self.res_vals[j];
+        }
+        let kkt_gap = gap_at(&bids, &prices);
+        converged = converged || kkt_gap <= self.tol;
+        let mut x_mat = vec![0.0_f64; n * m];
+        let mut utils = vec![0.0_f64; n];
+        for i in 0..n {
+            for j in 0..m {
+                x_mat[i * m + j] = if prices[j] > 0.0 {
+                    bids[i * m + j] / prices[j]
+                } else {
+                    0.0
+                };
+            }
+            utils[i] = ces_u(i, &x_mat[i * m..(i + 1) * m]);
+        }
+
+        Ok(self.pack_equilibrium(
+            &projected,
+            &budgets,
+            &prices,
+            &x_mat,
+            &utils,
+            |i, bundle| ces_u(i, bundle),
+            iterations,
+            converged,
+            kkt_gap,
         ))
     }
 
@@ -673,6 +958,7 @@ impl FisherMarket {
         eval_u: F,
         iterations: usize,
         converged: bool,
+        kkt_gap: f64,
     ) -> MarketEquilibrium
     where
         F: Fn(usize, &[f64]) -> f64,
@@ -745,6 +1031,7 @@ impl FisherMarket {
             max_envy_ratio,
             iterations,
             converged,
+            kkt_gap,
         }
     }
 
@@ -857,6 +1144,7 @@ pub fn clear_arrow_debreu(
     let mut next_shares = vec![0.0_f64; m];
     let mut converged = false;
     let mut iterations = 0usize;
+    let mut last_max_delta = f64::INFINITY;
 
     for it in 1..=max_iter {
         iterations = it;
@@ -871,8 +1159,13 @@ pub fn clear_arrow_debreu(
             }
         }
         let mut l1 = 0.0_f64;
+        last_max_delta = 0.0_f64;
         for j in 0..m {
-            l1 += (next_shares[j] - val_shares[j]).abs();
+            let d = (next_shares[j] - val_shares[j]).abs();
+            l1 += d;
+            if d > last_max_delta {
+                last_max_delta = d;
+            }
         }
         val_shares.copy_from_slice(&next_shares);
         if l1 <= tol {
@@ -964,6 +1257,11 @@ pub fn clear_arrow_debreu(
         max_envy_ratio,
         iterations,
         converged,
+        kkt_gap: if last_max_delta.is_finite() {
+            last_max_delta
+        } else {
+            0.0
+        },
     })
 }
 
