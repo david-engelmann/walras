@@ -32,6 +32,24 @@ Named after **Léon Walras** (1874), `walras` solves exact **Eisenberg–Gale (1
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install walras
+# or with uv:
+uv add walras
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add walras
+```
+
+---
+
 ## Quickstart
 
 ```python
