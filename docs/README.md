@@ -5,6 +5,8 @@ This folder documents the `walras` crate, its Python bindings, and its full-stac
 | Page | What it covers |
 | :--- | :--- |
 | [api.md](./api.md) | Every public type and solver, its parameters, defaults, equilibrium fields, `kkt_gap` certificates, and errors |
+| [how-it-works.md](./how-it-works.md) | The quickstart Linear, Leontief DRF, and Arrow-Debreu markets worked by hand, with a runnable check |
+| [../examples/README.md](../examples/README.md) | Runnable Python and Rust examples (`quickstart`, `ces_and_kkt`) with captured outputs |
 | [../README.md](../README.md) | Overview, reproducible `cargo run` quickstart, scope table, math specification, and 11-crate benchmark |
 | [../benchmarks/SCENARIO.md](../benchmarks/SCENARIO.md) | Pre-registered experimental protocol for the 11-crate economy sweep and $2^{11} = 2{,}048$-coalition Shapley ablation |
 | [../crates/walras/examples/quickstart.rs](../crates/walras/examples/quickstart.rs) | The Rust quickstart shown in the README |

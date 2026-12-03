@@ -1,3 +1,6 @@
+#![warn(missing_docs)]
+//! Python bindings for the `walras` general-equilibrium solver.
+
 use std::collections::BTreeMap;
 
 use pyo3::exceptions::PyValueError;
@@ -10,6 +13,7 @@ fn to_py_err(err: core::WalrasError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
+/// Buyer budget and resource valuation or Leontief recipe weights for `FisherMarket`.
 #[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AgentDemand {
@@ -47,6 +51,7 @@ impl AgentDemand {
     }
 }
 
+/// Buyer budget, resource weights, and substitution exponent `rho < 1` for `FisherMarket.clear_ces`.
 #[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct CesAgentDemand {
@@ -89,6 +94,7 @@ impl CesAgentDemand {
     }
 }
 
+/// Endowment and Cobb-Douglas preference profile for `clear_arrow_debreu`.
 #[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ExchangeAgent {
@@ -127,6 +133,7 @@ impl ExchangeAgent {
     }
 }
 
+/// Returned prices, allocations, utilities, envy checks, and `kkt_gap` equilibrium certificate.
 #[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct MarketEquilibrium {
@@ -201,6 +208,7 @@ impl MarketEquilibrium {
     }
 }
 
+/// Multi-resource Fisher market solver for linear, Leontief DRF, and CES utilities.
 #[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FisherMarket {

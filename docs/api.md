@@ -51,7 +51,7 @@ Clears a heterogeneous-$\rho_i$ CES Fisher market via geometrically damped propo
 
 ### `clear_arrow_debreu(agents, max_iter, tol)`
 
-Clears a multi-endowment Cobb–Douglas exchange economy (Python defaults `max_iter=600`, `tol=1e-12`). Requires at least one agent, unique agent IDs, positive aggregate supply on every referenced good, and positive aggregate demand on every supplied good. Normalizes equilibrium prices to $\sum_j p_j = 1.0$.
+Clears a multi-endowment Cobb–Douglas exchange economy (Python defaults `max_iter=600`, `tol=1e-12`). Requires at least one agent, unique agent IDs, positive aggregate supply on every referenced good, and positive aggregate demand on every supplied good. Normalizes equilibrium prices to $\sum_j p_j S_j = 1.0$.
 
 ## Equilibrium output
 
@@ -70,4 +70,4 @@ Returned by `clear_linear`, `clear_leontief`, `clear_ces`, and `clear_arrow_debr
 
 ## Snapshots and errors
 
-`FisherMarket::to_bytes()` and `FisherMarket::from_bytes(bytes)` serialize and validate the `WFM1` binary snapshot (`supplies`, `max_iter`, `tol`); corrupt or truncated bytes return `WalrasError::InvalidSnapshot`. Python `FisherMarket` supports `pickle.dumps` and `pickle.loads`. `WalrasError` covers empty or non-positive supplies, invalid solver tolerances, empty/duplicate buyers, unknown or undesired resources, and corrupt snapshots.
+`FisherMarket::to_bytes()` and `FisherMarket::from_bytes(bytes)` serialize and validate the `WL01` binary snapshot (`supplies`, `max_iter`, `tol`); corrupt or truncated bytes return `WalrasError::CorruptedSnapshot`. Python `FisherMarket` supports `pickle.dumps` and `pickle.loads`. `WalrasError` covers empty or non-positive supplies, invalid solver tolerances, empty/duplicate buyers, unknown or undesired resources, and corrupt snapshots.

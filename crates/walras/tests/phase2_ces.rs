@@ -246,3 +246,49 @@ fn ces_rho_validation() {
         Err(walras::WalrasError::InvalidCesRho { .. })
     ));
 }
+
+#[test]
+fn ces_deep_complements_and_large_supplies_converge_to_closed_form() {
+    // Regression test for rho <= -3 (where fixed eta = 0.5 exits the unit circle)
+    // and large supply scales (where naive x^rho underflows f64).
+    let supplies = map(&[("tokens", 480_000.0), ("gpu_sec", 1_200.0), ("rev", 80.0)]);
+    let market = FisherMarket::new(supplies.clone(), 50_000, 1e-10).unwrap();
+    for rho in [-3.0_f64, -4.0, -10.0, -25.0] {
+        let buyers = vec![
+            CesAgentDemand::new(
+                "backend",
+                60.0,
+                map(&[("tokens", 4000.0), ("gpu_sec", 12.0), ("rev", 0.5)]),
+                rho,
+            )
+            .unwrap(),
+            CesAgentDemand::new(
+                "security",
+                40.0,
+                map(&[("tokens", 2500.0), ("gpu_sec", 8.0), ("rev", 1.2)]),
+                rho,
+            )
+            .unwrap(),
+        ];
+        let eq = market.clear_ces(&buyers).unwrap();
+        assert!(eq.converged, "rho={rho} did not converge");
+        assert!(eq.kkt_gap <= 1e-8, "rho={rho} kkt_gap={}", eq.kkt_gap);
+        for b in &buyers {
+            assert!(
+                eq.utilities[&b.id].is_finite() && eq.utilities[&b.id] > 0.0,
+                "rho={rho} utility underflowed for {}: {}",
+                b.id,
+                eq.utilities[&b.id]
+            );
+            let want = ces_demand_closed_form(&b.weights, b.rho, b.budget, &eq.prices);
+            for (res, &x_want) in &want {
+                let x_got = eq.allocations[&b.id][res];
+                assert!(
+                    (x_got - x_want).abs() <= 1e-5 * (1.0 + x_want),
+                    "rho={rho} {} on {res}: got {x_got} vs closed form {x_want}",
+                    b.id
+                );
+            }
+        }
+    }
+}

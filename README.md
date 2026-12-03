@@ -46,7 +46,7 @@ The example is [`crates/walras/examples/quickstart.rs`](./crates/walras/examples
 | Constant Elasticity of Substitution (`CES`, $\rho_i < 1$, including the $\rho_i = 0$ Cobb–Douglas limit) Fisher market clearing via damped proportional response | `FisherMarket::clear_ces`, `CesAgentDemand::new` |
 | Multi-endowment Arrow–Debreu Cobb–Douglas general-equilibrium exchange clearing | `clear_arrow_debreu`, `ExchangeAgent::new` |
 | Equilibrium diagnostics and relative KKT / duality optimality certificates (`0.0` at exact equilibrium; large when iteration-capped) | `MarketEquilibrium` (`prices`, `allocations`, `utilities`, `nash_social_welfare`, `max_excess_demand`, `walras_law_residual`, `envy_free`, `max_envy_ratio`, `converged`, `kkt_gap`) |
-| Deterministic binary snapshots (`WFM1`) and Python `pickle` support | `FisherMarket::to_bytes`, `FisherMarket::from_bytes` |
+| Deterministic binary snapshots (`WL01`) and Python `pickle` support | `FisherMarket::to_bytes`, `FisherMarket::from_bytes` |
 | Pre-registered full-stack 11-crate autonomous economy simulation & exact $2^{11} = 2{,}048$-coalition Shapley ablation | [`benchmarks/SCENARIO.md`](./benchmarks/SCENARIO.md), [`benchmarks/bench_full_agent_economy.py`](./benchmarks/bench_full_agent_economy.py), [`benchmarks/bench_crate_ablation.py`](./benchmarks/bench_crate_ablation.py) |
 | Python `abi3` bindings with full `.pyi` type stubs | `crates/walras-py` |
 
@@ -68,6 +68,8 @@ The example is [`crates/walras/examples/quickstart.rs`](./crates/walras/examples
 
 - [docs/README.md](./docs/README.md) is the docs index.
 - [docs/api.md](./docs/api.md) covers every public type, solver, parameter default, equilibrium field, and error condition.
+- [docs/how-it-works.md](./docs/how-it-works.md) works the quickstart Linear, Leontief DRF, and Arrow-Debreu equilibria by hand.
+- [examples/README.md](./examples/README.md) indexes every runnable Rust and Python example with real outputs.
 - [benchmarks/SCENARIO.md](./benchmarks/SCENARIO.md) is the locked pre-registration for the 11-crate full-stack economy sweep and 2,048-coalition ablation.
 - [CHANGELOG.md](./CHANGELOG.md) lists changes by release (`0.1.0` through `0.4.0`).
 - [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local Rust and Python checks.
@@ -179,8 +181,8 @@ fn main() -> Result<(), walras::WalrasError> {
    - **Linear (`clear_linear`):** $u_i(x_i) = \sum_j v_{ij} x_{ij}$, solved via Zhang (2011) proportional response $b_{ij}^{(t+1)} = B_i \frac{v_{ij} x_{ij}^{(t)}}{u_i(x_i^{(t)})}$.
    - **Leontief / Weighted DRF (`clear_leontief`):** $u_i(x_i) = \min_{j : a_{ij} > 0} \frac{x_{ij}}{a_{ij}}$, solved via Pairwise Frank–Wolfe with exact line search and away/drop steps on the dual price simplex ($p_j = 0$ on non-bottleneck slack resources).
    - **CES (`clear_ces`):** $u_i(x_i) = \big(\sum_j \alpha_{ij} x_{ij}^{\rho_i}\big)^{1/\rho_i}$ for $\rho_i < 1$ (with the $\rho_i \to 0$ limit reducing smoothly to Cobb–Douglas), solved via geometrically damped proportional response so strongly complementary regimes ($\rho_i \le -1$) converge cleanly without period-2 oscillation.
-2. **Arrow–Debreu Cobb–Douglas Exchange (`clear_arrow_debreu`):**
-   Each agent $i$ brings initial endowment $\omega_{ij} \ge 0$ ($\sum_i \omega_{ij} > 0$) and preference shares $\alpha_{ij}$ ($\sum_j \alpha_{ij} = 1$). Equilibrium prices satisfy the spending-power fixed point $p = M^T p$ normalized to $\sum_j p_j = 1$, yielding $x_{ij}^* = \alpha_{ij} \frac{\sum_k p_k \omega_{ik}}{p_j}$.
+2. **Arrow-Debreu Cobb-Douglas Exchange (`clear_arrow_debreu`):**
+   Each agent $i$ brings initial endowment $\omega_{ij} \ge 0$ ($S_j = \sum_i \omega_{ij} > 0$) and preference shares $\alpha_{ij}$ ($\sum_j \alpha_{ij} = 1$). Equilibrium prices satisfy the spending-power fixed point $p = M^T p$ normalized to $\sum_j p_j S_j = 1$, yielding $x_{ij}^* = \alpha_{ij} \frac{\sum_k p_k \omega_{ik}}{p_j}$.
 3. **Walras's Law, Weighted Envy-Freeness (`CEEIF`) & `kkt_gap`:**
    Every equilibrium verifies $|\sum_j p_j S_j - \sum_i B_i|$ (`walras_law_residual`), budget-normalized envy ratios $\max_{i \ne k} \frac{u_i(x_k \cdot B_i / B_k)}{u_i(x_i)} \le 1 + \epsilon$ (`envy_free`), and a relative KKT / duality optimality certificate `kkt_gap` (`0.0` at exact optimum).
 

@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
-//! Léon Walras's (1874) general-equilibrium price tâtonnement, Eisenberg–Gale (1959) linear &
+#![warn(missing_docs)]
+//! Léon Walras's (1874) general-equilibrium price tâtonnement, Eisenberg-Gale (1959) linear &
 //! Leontief Fisher market clearing (weighted Dominant Resource Fairness with exact shadow prices),
 //! and Arrow–Debreu (1954) multi-endowment exchange equilibrium for autonomous agent fleets.
 //!
@@ -33,36 +34,78 @@ const TIE_EPS: f64 = 1e-10;
 /// Typed errors returned by `walras` general-equilibrium solvers.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum WalrasError {
+    /// `supplies` was empty.
     #[error("market requires at least one resource with finite positive supply")]
     EmptySupplies,
+    /// A resource id is empty or only whitespace.
     #[error("resource id must be non-empty")]
     EmptyResourceId,
+    /// Resource `id` has a supply `value` that is not finite and positive.
     #[error("invalid supply for '{id}': {value} (must be finite and > 0)")]
-    InvalidSupply { id: String, value: f64 },
-    #[error("market requires at least one participating agent")]
-    EmptyAgents,
-    #[error("agent id must be non-empty")]
-    EmptyAgentId,
-    #[error("duplicate agent id: '{0}'")]
-    DuplicateAgentId(String),
-    #[error("unknown resource id '{res_id}' referenced by agent '{agent_id}'")]
-    UnknownResource { agent_id: String, res_id: String },
-    #[error("invalid budget for agent '{id}': {value} (must be finite and > 0)")]
-    InvalidBudget { id: String, value: f64 },
-    #[error("agent '{0}' must have strictly positive weight/requirement on at least one resource")]
-    ZeroAgentWeights(String),
-    #[error("invalid valuation/weight for agent '{agent_id}' on '{res_id}': {value} (must be finite and >= 0)")]
-    InvalidWeight {
-        agent_id: String,
-        res_id: String,
+    InvalidSupply {
+        /// Resource id.
+        id: String,
+        /// Supply value given.
         value: f64,
     },
+    /// No buyers or exchange agents were passed to a solver.
+    #[error("market requires at least one participating agent")]
+    EmptyAgents,
+    /// An agent id is empty or only whitespace.
+    #[error("agent id must be non-empty")]
+    EmptyAgentId,
+    /// Two agents in one call share this id.
+    #[error("duplicate agent id: '{0}'")]
+    DuplicateAgentId(String),
+    /// Agent `agent_id` named a resource `res_id` that is not in the market's supplies.
+    #[error("unknown resource id '{res_id}' referenced by agent '{agent_id}'")]
+    UnknownResource {
+        /// Agent id.
+        agent_id: String,
+        /// Unknown resource id.
+        res_id: String,
+    },
+    /// Agent `id` has a budget `value` that is not finite and positive.
+    #[error("invalid budget for agent '{id}': {value} (must be finite and > 0)")]
+    InvalidBudget {
+        /// Agent id.
+        id: String,
+        /// Budget value given.
+        value: f64,
+    },
+    /// This agent has no strictly positive resource weight (or endowment in Arrow-Debreu).
+    #[error("agent '{0}' must have strictly positive weight/requirement on at least one resource")]
+    ZeroAgentWeights(String),
+    /// Agent `agent_id` gave a weight or endowment `value` on `res_id` that is negative or not finite.
+    #[error("invalid valuation/weight for agent '{agent_id}' on '{res_id}': {value} (must be finite and >= 0)")]
+    InvalidWeight {
+        /// Agent id.
+        agent_id: String,
+        /// Resource id.
+        res_id: String,
+        /// Weight or endowment value given.
+        value: f64,
+    },
+    /// This market resource has zero total demand or zero total endowment across all agents.
     #[error("resource '{0}' has zero total demand/endowment across all agents")]
     UnwantedOrZeroEndowmentResource(String),
+    /// Solver limits require `max_iter >= 1` and `tol` finite in `(0, 1)`.
     #[error("invalid solver parameters: max_iter={max_iter}, tol={tol}")]
-    InvalidSolverParams { max_iter: usize, tol: f64 },
+    InvalidSolverParams {
+        /// Iteration cap given.
+        max_iter: usize,
+        /// Convergence tolerance given.
+        tol: f64,
+    },
+    /// Agent `id` has a CES substitution parameter `value` that is not finite or not `< 1.0`.
     #[error("invalid CES rho for agent '{id}': {value} (must be finite and < 1)")]
-    InvalidCesRho { id: String, value: f64 },
+    InvalidCesRho {
+        /// Agent id.
+        id: String,
+        /// Substitution exponent given.
+        value: f64,
+    },
+    /// Bytes passed to [`FisherMarket::from_bytes`] could not be decoded. Holds the reason.
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -70,12 +113,16 @@ pub enum WalrasError {
 /// Budget-endowed agent demand profile for [`FisherMarket`] (linear valuations or Leontief bundle recipes).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AgentDemand {
+    /// Unique, non-empty buyer id.
     pub id: String,
+    /// Strictly positive budget `B_i` spent across resources.
     pub budget: f64,
+    /// Non-negative per-resource valuation weights (linear) or bundle recipe requirements (Leontief).
     pub weights: BTreeMap<String, f64>,
 }
 
 impl AgentDemand {
+    /// Construct and validate a buyer demand profile (`budget > 0`, at least one positive weight).
     pub fn new(
         id: impl Into<String>,
         budget: f64,
@@ -121,13 +168,18 @@ impl AgentDemand {
 /// the linear case and $\rho_i \to -\infty$ the Leontief case.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CesAgentDemand {
+    /// Unique, non-empty buyer id.
     pub id: String,
+    /// Strictly positive budget `B_i` spent across resources.
     pub budget: f64,
+    /// Non-negative CES resource weights `\alpha_{ij}` (at least one strictly positive).
     pub weights: BTreeMap<String, f64>,
+    /// Substitution exponent `\rho_i < 1.0` (`0.0` is the Cobb-Douglas limit).
     pub rho: f64,
 }
 
 impl CesAgentDemand {
+    /// Construct and validate a CES buyer demand profile (`budget > 0`, `rho < 1.0`).
     pub fn new(
         id: impl Into<String>,
         budget: f64,
@@ -152,12 +204,16 @@ impl CesAgentDemand {
 /// Endowment-bearing agent in an Arrow–Debreu [`ExchangeAgent`] barter economy.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ExchangeAgent {
+    /// Unique, non-empty agent id.
     pub id: String,
+    /// Initial resource endowments `\omega_{ij} >= 0` brought to the market (at least one `> 0`).
     pub endowments: BTreeMap<String, f64>,
+    /// Cobb-Douglas preference weights `\alpha_{ij} >= 0` (at least one `> 0`, normalized internally).
     pub preferences: BTreeMap<String, f64>,
 }
 
 impl ExchangeAgent {
+    /// Construct and validate an Arrow-Debreu exchange agent.
     pub fn new(
         id: impl Into<String>,
         endowments: BTreeMap<String, f64>,
@@ -213,15 +269,25 @@ impl ExchangeAgent {
 /// Competitive general-equilibrium outcome (`prices`, `allocations`, welfare & envy-freeness metrics).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MarketEquilibrium {
+    /// Equilibrium unit price `p_j >= 0` per resource.
     pub prices: BTreeMap<String, f64>,
+    /// Equilibrium bundle `x_{ij}` allocated to each agent `i` on each resource `j`.
     pub allocations: BTreeMap<String, BTreeMap<String, f64>>,
+    /// Realized utility `u_i(x_i)` per agent at the returned allocation.
     pub utilities: BTreeMap<String, f64>,
+    /// Budget-weighted (or endowment-income-weighted) Nash social welfare `\sum_i B_i \ln u_i(x_i)`.
     pub nash_social_welfare: f64,
+    /// Worst positive excess demand `\max_j (\sum_i x_{ij} - S_j)^+` across resources.
     pub max_excess_demand: f64,
+    /// Absolute Walras's Law residual (`|\sum_j p_j S_j - \sum_i B_i|` in Fisher markets).
     pub walras_law_residual: f64,
+    /// Whether budget-normalized envy ratios are at most `1 + 1e-5` (or endowment-affordable envy-free in Arrow-Debreu).
     pub envy_free: bool,
+    /// Largest budget-normalized (or endowment-scaled) envy ratio across ordered agent pairs.
     pub max_envy_ratio: f64,
+    /// Number of iterations executed by the solver.
     pub iterations: usize,
+    /// Whether the solver met `tol` before exhausting `max_iter`.
     pub converged: bool,
     /// Equilibrium certificate: the solver family's KKT residual at the
     /// returned state, on a relative scale where `0.0` is an exact
@@ -247,6 +313,7 @@ pub struct FisherMarket {
 }
 
 impl FisherMarket {
+    /// Construct a multi-resource Fisher market solver (`supplies > 0`, `max_iter >= 1`, `tol in (0, 1)`).
     pub fn new(
         supplies: BTreeMap<String, f64>,
         max_iter: usize,
@@ -777,7 +844,8 @@ impl FisherMarket {
             }
         }
 
-        // CES utility of buyer i at allocation row x_row.
+        // CES utility of buyer i at allocation row x_row (log-sum-exp stabilized so
+        // large supplies or strongly negative rho never overflow/underflow x^rho).
         let ces_u = |i: usize, x_row: &[f64]| -> f64 {
             let rho = rhos[i];
             if rho == 0.0 {
@@ -792,45 +860,102 @@ impl FisherMarket {
                 }
                 ln_u.exp()
             } else {
-                let mut s = 0.0_f64;
+                let mut max_lp = f64::NEG_INFINITY;
                 for j in 0..m {
                     let a = a_mat[i * m + j];
                     if a > 0.0 {
-                        s += a * x_row[j].max(1e-300).powf(rho);
+                        let lp = a.ln() + rho * x_row[j].max(1e-300).ln();
+                        if lp > max_lp {
+                            max_lp = lp;
+                        }
                     }
                 }
-                s.max(1e-300).powf(1.0 / rho)
+                if !max_lp.is_finite() {
+                    return 0.0;
+                }
+                let mut sum_exp = 0.0_f64;
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a > 0.0 {
+                        let lp = a.ln() + rho * x_row[j].max(1e-300).ln();
+                        sum_exp += (lp - max_lp).exp();
+                    }
+                }
+                ((max_lp + sum_exp.ln()) / rho).exp()
             }
         };
 
-        // KKT gap at a bid state: the relative spread of marginal
-        // utility per dollar mu_ij = alpha_ij x_ij^{rho-1} / p_j around
-        // its spending-weighted mean, worst buyer. (The common factor
-        // U_i^{1-rho} in the true marginal utility cancels in the ratio.)
+        // KKT gap at a bid state: max of (a) the spending-weighted marginal-
+        // utility-per-dollar spread and (b) the worst resource-normalized
+        // deviation between `x_ij = b_ij / p_j` and the exact closed-form CES
+        // demand `x*_ij(p)` at the induced prices (so near-slack goods with tiny
+        // budget share still equilibrate their physical quantities before stopping).
         let gap_at = |bids: &[f64], prices: &[f64]| -> f64 {
             let mut worst = 0.0_f64;
             for i in 0..n {
                 let rho = rhos[i];
-                let mut mu_max = 0.0_f64;
-                let mut mu_mean = 0.0_f64;
+                let sigma = 1.0 / (1.0 - rho);
+                let mut max_lmu = f64::NEG_INFINITY;
+                let mut max_ls = f64::NEG_INFINITY;
                 for j in 0..m {
                     let a = a_mat[i * m + j];
                     if a <= 0.0 {
                         continue;
                     }
                     let p_j = prices[j].max(1e-300);
-                    let x_ij = bids[i * m + j] / p_j;
-                    let mu = a * x_ij.max(1e-300).powf(rho - 1.0) / p_j;
-                    if mu > mu_max {
-                        mu_max = mu;
+                    let x_ij = (bids[i * m + j] / p_j).max(1e-300);
+                    let lmu = a.ln() + (rho - 1.0) * x_ij.ln() - p_j.ln();
+                    if lmu > max_lmu {
+                        max_lmu = lmu;
                     }
-                    mu_mean += bids[i * m + j] * mu;
+                    let ls = sigma * a.ln() + (1.0 - sigma) * p_j.ln();
+                    if ls > max_ls {
+                        max_ls = ls;
+                    }
                 }
-                mu_mean /= budgets[i];
-                if mu_max > 0.0 {
-                    let rel = ((mu_max - mu_mean) / mu_max).max(0.0);
-                    if rel > worst {
-                        worst = rel;
+                if !max_lmu.is_finite() || !max_ls.is_finite() {
+                    return 1.0;
+                }
+                let mut scaled_mean = 0.0_f64;
+                let mut sum_s = 0.0_f64;
+                let mut s_raw = vec![0.0_f64; m];
+                for j in 0..m {
+                    let a = a_mat[i * m + j];
+                    if a <= 0.0 {
+                        continue;
+                    }
+                    let p_j = prices[j].max(1e-300);
+                    let x_ij = (bids[i * m + j] / p_j).max(1e-300);
+                    let lmu = a.ln() + (rho - 1.0) * x_ij.ln() - p_j.ln();
+                    scaled_mean += (bids[i * m + j] / budgets[i]) * (lmu - max_lmu).exp();
+                    let w = (sigma * a.ln() + (1.0 - sigma) * p_j.ln() - max_ls).exp();
+                    s_raw[j] = w;
+                    sum_s += w;
+                }
+                let rel = if scaled_mean.is_finite() {
+                    (1.0 - scaled_mean).max(0.0)
+                } else {
+                    1.0
+                };
+                if rel > worst {
+                    worst = rel;
+                }
+                if sum_s > 0.0 {
+                    for j in 0..m {
+                        let a = a_mat[i * m + j];
+                        if a <= 0.0 {
+                            continue;
+                        }
+                        let p_j = prices[j].max(1e-300);
+                        let x_got = bids[i * m + j] / p_j;
+                        let x_opt = budgets[i] * (s_raw[j] / sum_s) / p_j;
+                        let q_err = (x_got - x_opt).abs() / self.res_vals[j];
+                        if !q_err.is_finite() {
+                            return 1.0;
+                        }
+                        if q_err > worst {
+                            worst = q_err;
+                        }
                     }
                 }
             }
@@ -866,22 +991,37 @@ impl FisherMarket {
             }
             // Damped proportional response:
             // b_ij <- B_i * alpha_ij x_ij^rho / sum_k alpha_ik x_ik^rho,
-            // applied geometrically (log-space damping, eta = 1/2). Raw
-            // proportional response cycles on strongly complementary
-            // (rho << 0) markets; the damped update has the same fixed
-            // point and converges on both sides of rho = 0.
+            // applied geometrically in log-space with spectral step size
+            // eta_i = 1 / max(2, 1 - rho_i). At rho >= -1 this is eta = 1/2;
+            // for deeper complements (rho < -1, including rho <= -3 where
+            // fixed eta = 1/2 exits the unit circle), eta_i = 1 / (1 - rho_i)
+            // centers the linearized Jacobian spectrum so every rho < 1 converges.
             let mut next = vec![0.0_f64; n * m];
             for i in 0..n {
                 let rho = rhos[i];
-                let mut raw = vec![0.0_f64; m];
-                let mut denom = 0.0_f64;
+                let eta = 1.0 / (1.0 - rho).max(2.0);
+                let mut log_w = vec![f64::NEG_INFINITY; m];
+                let mut max_lw = f64::NEG_INFINITY;
                 for j in 0..m {
                     let a = a_mat[i * m + j];
                     if a > 0.0 {
-                        let x_ij = bids[i * m + j] / prices[j].max(1e-300);
-                        let w = (a * x_ij.max(1e-300).powf(rho)).min(1e300);
-                        raw[j] = w;
-                        denom += w;
+                        let x_ij = (bids[i * m + j] / prices[j].max(1e-300)).max(1e-300);
+                        let lw = a.ln() + rho * x_ij.ln();
+                        log_w[j] = lw;
+                        if lw > max_lw {
+                            max_lw = lw;
+                        }
+                    }
+                }
+                let mut raw = vec![0.0_f64; m];
+                let mut denom = 0.0_f64;
+                if max_lw.is_finite() {
+                    for j in 0..m {
+                        if log_w[j].is_finite() {
+                            let w = (log_w[j] - max_lw).exp();
+                            raw[j] = w;
+                            denom += w;
+                        }
                     }
                 }
                 if denom > 0.0 {
@@ -889,7 +1029,7 @@ impl FisherMarket {
                         let target = budgets[i] * raw[j] / denom;
                         let cur = bids[i * m + j];
                         next[i * m + j] = if cur > 0.0 && target > 0.0 {
-                            (0.5 * cur.ln() + 0.5 * target.ln()).exp()
+                            ((1.0 - eta) * cur.ln() + eta * target.ln()).exp()
                         } else {
                             target
                         };
@@ -1035,6 +1175,7 @@ impl FisherMarket {
         }
     }
 
+    /// Serialize the market's supplies and solver settings into a `WL01` binary snapshot.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut buf = Vec::new();
@@ -1049,6 +1190,7 @@ impl FisherMarket {
         buf
     }
 
+    /// Rebuild a [`FisherMarket`] from a `WL01` binary snapshot produced by [`Self::to_bytes`].
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, WalrasError> {
         let mut cur = 0usize;
         if bytes.len() < 4 || &bytes[0..4] != SNAP_WALRAS {
