@@ -10,7 +10,7 @@ fn to_py_err(err: core::WalrasError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
-#[pyclass(module = "walras._walras", frozen)]
+#[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AgentDemand {
     pub(crate) inner: core::AgentDemand,
@@ -47,7 +47,7 @@ impl AgentDemand {
     }
 }
 
-#[pyclass(module = "walras._walras", frozen)]
+#[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct CesAgentDemand {
     pub(crate) inner: core::CesAgentDemand,
@@ -89,7 +89,7 @@ impl CesAgentDemand {
     }
 }
 
-#[pyclass(module = "walras._walras", frozen)]
+#[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ExchangeAgent {
     pub(crate) inner: core::ExchangeAgent,
@@ -127,7 +127,7 @@ impl ExchangeAgent {
     }
 }
 
-#[pyclass(module = "walras._walras", frozen)]
+#[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct MarketEquilibrium {
     inner: core::MarketEquilibrium,
@@ -201,7 +201,7 @@ impl MarketEquilibrium {
     }
 }
 
-#[pyclass(module = "walras._walras", frozen)]
+#[pyclass(module = "walras._walras", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FisherMarket {
     inner: core::FisherMarket,
@@ -223,7 +223,7 @@ impl FisherMarket {
     ) -> PyResult<MarketEquilibrium> {
         let core_buyers: Vec<core::AgentDemand> = buyers.into_iter().map(|b| b.inner).collect();
         let inner = py
-            .allow_threads(|| self.inner.clear_linear(&core_buyers))
+            .detach(|| self.inner.clear_linear(&core_buyers))
             .map_err(to_py_err)?;
         Ok(MarketEquilibrium { inner })
     }
@@ -235,7 +235,7 @@ impl FisherMarket {
     ) -> PyResult<MarketEquilibrium> {
         let core_buyers: Vec<core::AgentDemand> = buyers.into_iter().map(|b| b.inner).collect();
         let inner = py
-            .allow_threads(|| self.inner.clear_leontief(&core_buyers))
+            .detach(|| self.inner.clear_leontief(&core_buyers))
             .map_err(to_py_err)?;
         Ok(MarketEquilibrium { inner })
     }
@@ -247,7 +247,7 @@ impl FisherMarket {
     ) -> PyResult<MarketEquilibrium> {
         let core_buyers: Vec<core::CesAgentDemand> = buyers.into_iter().map(|b| b.inner).collect();
         let inner = py
-            .allow_threads(|| self.inner.clear_ces(&core_buyers))
+            .detach(|| self.inner.clear_ces(&core_buyers))
             .map_err(to_py_err)?;
         Ok(MarketEquilibrium { inner })
     }
@@ -287,7 +287,7 @@ fn clear_arrow_debreu(
 ) -> PyResult<MarketEquilibrium> {
     let core_agents: Vec<core::ExchangeAgent> = agents.into_iter().map(|a| a.inner).collect();
     let inner = py
-        .allow_threads(|| core::clear_arrow_debreu(&core_agents, max_iter, tol))
+        .detach(|| core::clear_arrow_debreu(&core_agents, max_iter, tol))
         .map_err(to_py_err)?;
     Ok(MarketEquilibrium { inner })
 }

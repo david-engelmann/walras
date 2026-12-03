@@ -41,6 +41,13 @@ jobs:
         run: |
           ./.venv/bin/maturin develop --release --manifest-path crates/walras-py/Cargo.toml
           ./.venv/bin/maturin sdist --manifest-path crates/walras-py/Cargo.toml --out dist
+      - name: Install sibling Agent Economics extensions for full-stack economy benchmark
+        run: |
+          mkdir -p /tmp/ae
+          for pkg in chow wald brierbook kantor deror pigou weitzman harsanyi vickrey kamenica; do
+            git clone --depth 1 "https://github.com/david-engelmann/${pkg}.git" "/tmp/ae/${pkg}"
+            CARGO_TARGET_DIR="$PWD/target" ./.venv/bin/maturin develop --release --manifest-path "/tmp/ae/${pkg}/crates/${pkg}-py/Cargo.toml"
+          done
       - name: Verify C-extension .pyi stubs with stubtest & mypy --strict
         run: |
           ./.venv/bin/python -m mypy.stubtest walras
