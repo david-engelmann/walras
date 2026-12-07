@@ -215,3 +215,8 @@ def test_ces_rho_validation() -> None:
         walras.CesAgentDemand("a", 10.0, {"cpu": 1.0}, 1.0)
     with pytest.raises(ValueError):
         walras.CesAgentDemand("a", 10.0, {"cpu": 1.0}, float("nan"))
+
+def test_version() -> None:
+    import walras
+    assert isinstance(walras.__version__, str)
+    assert walras.__version__ == "0.4.0"

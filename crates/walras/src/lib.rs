@@ -1197,11 +1197,18 @@ impl FisherMarket {
             return Err(WalrasError::CorruptedSnapshot("invalid magic header"));
         }
         cur += 4;
-        let max_iter = read_u64(bytes, &mut cur)? as usize;
+        let max_iter = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| WalrasError::CorruptedSnapshot("max_iter overflow"))?;
         let tol = read_f64(bytes, &mut cur)?;
-        let count = read_u64(bytes, &mut cur)? as usize;
+        let count = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| WalrasError::CorruptedSnapshot("resource count overflow"))?;
         if count == 0 || count > 10_000 {
             return Err(WalrasError::CorruptedSnapshot("invalid resource count"));
+        }
+        if count.saturating_mul(16) > bytes.len().saturating_sub(cur) {
+            return Err(WalrasError::CorruptedSnapshot(
+                "resource count exceeds remaining bytes",
+            ));
         }
         let mut supplies = BTreeMap::new();
         for _ in 0..count {

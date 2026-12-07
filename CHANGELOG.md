@@ -8,6 +8,7 @@ All notable changes to `walras` are documented in this file.
 - `FisherMarket::clear_ces`: stabilized utility, KKT gap, and proportional-response weights in log-space with spectral damping `eta_i = 1 / max(2, 1 - rho_i)` and closed-form demand verification so deep complements (`rho <= -3`) and large resource supplies converge without oscillation or `f64` underflow.
 
 ### Changed
+- Launch-readiness packaging & polish: `crates/walras/LICENSE` for clean `.crate` archives, Python package `__version__`, live CI badge in `README.md`, automated GitHub Release artifact upload in `release.yml`, `wasm32`-safe `usize::try_from` length decoding in `from_bytes`.
 - Upgraded `walras-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, refreshed `assets/demo.svg` via `docs/demo/capture.py`, cleaned former-name references in `benchmarks/SCENARIO.md`, and normalized Markdown prose punctuation.
 
 ### Added

@@ -10,6 +10,8 @@ __all__ = [
     "clear_arrow_debreu",
 ]
 
+__version__: str
+
 @final
 class AgentDemand:
     def __new__(

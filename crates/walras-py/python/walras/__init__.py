@@ -9,6 +9,8 @@ from ._walras import (
     clear_arrow_debreu,
 )
 
+__version__ = "0.4.0"
+
 __all__ = [
     "AgentDemand",
     "CesAgentDemand",
