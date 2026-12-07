@@ -177,7 +177,7 @@ brierbook, chow, wald).
     OFF: static cutoff c (the grid argument): posterior >= c accepts
     with cost 0; below c, a single human_audit check; accepted iff
     pass; cost 9.5.
-    Ville safe-mode (section 4.11) can override a trust decision to a
+    wald safe-mode (section 4.11) can override a trust decision to a
     human_audit check in both modes, at cost 9.5 under the same pass
     rule.
 11. wald (sequential SLA monitor, per audited task, in task order).
@@ -217,7 +217,7 @@ Synthetic (modelling assumptions chosen for this scenario, disclosed):
   quotes 0.68 and clones quote 0.92 (forecast formulas, section 4.9).
 - Congestion retries: OFF storm-window tasks retry int(5*u) times.
 - Lock delay: OFF delay cost is delay_cost * 0.1 * batch position.
-- Ville OFF: the fixed-window z-test rule in section 4.11 stands in for
+- wald OFF: the fixed-window z-test rule in section 4.11 stands in for
   an uncalibrated heuristic monitor.
 
 ## 6. Timing provenance (B3)
@@ -267,8 +267,8 @@ source. No runtime (ms/us) strings in any SVG.
   step in a 5-step workflow) requires. No constants, payoffs, grid, or
   adversary rule changed.
 - Amendment 2 (2026-11-29, rename only): David's 2026-11-28 ruling
-  renamed three suite crates in full: assize -> chow, ville -> wald,
-  myerson -> harsanyi. The component labels in this document and in
+  renamed three suite crates in full to `chow`, `wald`, and `harsanyi`
+  (removing their pre-public names). The component labels in this document and in
   the harness now use the new names. No constant, payoff, grid,
   adversary rule, coupling, or protocol changed; the re-run under the
   new names must reproduce the locked sweep and ablation values

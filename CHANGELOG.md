@@ -2,6 +2,31 @@
 
 All notable changes to `walras` are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `FisherMarket::clear_ces`: stabilized utility, KKT gap, and proportional-response weights in log-space with spectral damping `eta_i = 1 / max(2, 1 - rho_i)` and closed-form demand verification so deep complements (`rho <= -3`) and large resource supplies converge without oscillation or `f64` underflow.
+
+### Changed
+- Upgraded `walras-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, refreshed `assets/demo.svg` via `docs/demo/capture.py`, cleaned former-name references in `benchmarks/SCENARIO.md`, and normalized Markdown prose punctuation.
+
+### Added
+- Phase 1 correctness hardening (brief §5, gates G1–G4):
+  `crates/walras/tests/phase1_oracles.rs` (10 tests) pins the Ghodsi
+  et al. DRF worked example (in this solver the DRF weights enter as
+  Fisher budgets; the Ghodsi allocation u = (3, 2) is the equilibrium
+  at budgets (1, 2) with supporting prices p_cpu = 1/3, p_ram = 0,
+  while equal budgets (1, 1) give the distinct Fisher point
+  u = (45/11, 18/11) — both pinned so the semantics cannot drift),
+  KKT bang-per-buck and budget-exhaustion identities for the linear
+  solver on 300 random markets, Leontief KKT (min-ratio utility,
+  clearing, complementary slackness) on 200 random markets, the
+  Cobb–Douglas expenditure-share identity p_j x_ij = alpha_ij (p . e_i)
+  on 300 random exchange economies, a symmetric 2x2 closed form,
+  Walras's Law across 1,000 random markets, and a 10,000-mutation
+  `from_bytes` fuzz that must never panic. Test counts: **12 Rust**
+  (2 unit + 10 integration), **10 Python**.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
@@ -38,31 +63,6 @@ All notable changes to `walras` are documented in this file.
   `fisher_ces` block ($\rho = -1$ clearing of the flagship market,
   kkt_gap 8.5e-12) plus the Leontief certificate. Test counts:
   **18 Rust** (2 unit + 16 integration, plus 1 doc test), **13 Python**.
-
-## [Unreleased]
-
-### Fixed
-- `FisherMarket::clear_ces`: stabilized utility, KKT gap, and proportional-response weights in log-space with spectral damping `eta_i = 1 / max(2, 1 - rho_i)` and closed-form demand verification so deep complements (`rho <= -3`) and large resource supplies converge without oscillation or `f64` underflow.
-
-### Changed
-- Upgraded `walras-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
-
-### Added
-- Phase 1 correctness hardening (brief §5, gates G1–G4):
-  `crates/walras/tests/phase1_oracles.rs` (10 tests) pins the Ghodsi
-  et al. DRF worked example (in this solver the DRF weights enter as
-  Fisher budgets; the Ghodsi allocation u = (3, 2) is the equilibrium
-  at budgets (1, 2) with supporting prices p_cpu = 1/3, p_ram = 0,
-  while equal budgets (1, 1) give the distinct Fisher point
-  u = (45/11, 18/11) — both pinned so the semantics cannot drift),
-  KKT bang-per-buck and budget-exhaustion identities for the linear
-  solver on 300 random markets, Leontief KKT (min-ratio utility,
-  clearing, complementary slackness) on 200 random markets, the
-  Cobb–Douglas expenditure-share identity p_j x_ij = alpha_ij (p . e_i)
-  on 300 random exchange economies, a symmetric 2x2 closed form,
-  Walras's Law across 1,000 random markets, and a 10,000-mutation
-  `from_bytes` fuzz that must never panic. Test counts: **12 Rust**
-  (2 unit + 10 integration), **10 Python**.
 
 ## [0.1.0] - 2026-11-28
 

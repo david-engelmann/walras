@@ -1,10 +1,10 @@
 <div align="center">
 
-![walras — Multi-Resource Fisher DRF & Walrasian General Equilibrium](./assets/banner.jpg)
+![walras: Multi-Resource Fisher DRF & Walrasian General Equilibrium](./assets/banner.jpg)
 
 # walras
 
-**Eisenberg–Gale Linear, Leontief (weighted Dominant Resource Fairness), and CES Fisher markets, plus Arrow–Debreu multi-endowment exchange equilibrium for multi-agent clusters.**
+**Eisenberg-Gale Linear, Leontief (weighted Dominant Resource Fairness), and CES Fisher markets, plus Arrow-Debreu multi-endowment exchange equilibrium for multi-agent clusters.**
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/walras-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/walras/src/lib.rs)
@@ -16,7 +16,7 @@
 
 ---
 
-`walras` clears multi-resource Linear, Leontief (weighted Dominant Resource Fairness), and Constant Elasticity of Substitution (`CES`) Fisher markets alongside Arrow–Debreu Cobb–Douglas exchange economies, returning equilibrium resource prices, Pareto-optimal allocations, Walras's Law residuals, weighted envy-freeness (`CEEIF`) checks, and a relative KKT optimality certificate (`kkt_gap`).
+`walras` clears multi-resource Linear, Leontief (weighted Dominant Resource Fairness), and Constant Elasticity of Substitution (`CES`) Fisher markets alongside Arrow-Debreu Cobb-Douglas exchange economies, returning equilibrium resource prices, Pareto-optimal allocations, Walras's Law residuals, weighted envy-freeness (`CEEIF`) checks, and a relative KKT optimality certificate (`kkt_gap`).
 
 ## Run It
 
@@ -35,16 +35,16 @@ Linear Fisher prices: {"gpu_sec": 0.01785714285761759, "tokens": 0.0008928571428
 Arrow-Debreu prices: {"gpu": 0.005087719298245517, "search": 0.004912280701754484}
 ```
 
-The example is [`crates/walras/examples/quickstart.rs`](./crates/walras/examples/quickstart.rs) (with matching Python example [`examples/quickstart.py`](./examples/quickstart.py)). It clears a two-resource (`tokens`, `gpu_sec`) Linear Fisher market between a GPU-intensive `coder` (`budget = 60`) and a token-intensive `researcher` (`budget = 40`), verifying weighted envy-freeness (`CEEIF`), and then clears a two-team Arrow–Debreu Cobb–Douglas exchange economy over `gpu` and `search` endowments.
+The example is [`crates/walras/examples/quickstart.rs`](./crates/walras/examples/quickstart.rs) (with matching Python example [`examples/quickstart.py`](./examples/quickstart.py)). It clears a two-resource (`tokens`, `gpu_sec`) Linear Fisher market between a GPU-intensive `coder` (`budget = 60`) and a token-intensive `researcher` (`budget = 40`), verifying weighted envy-freeness (`CEEIF`), and then clears a two-team Arrow-Debreu Cobb-Douglas exchange economy over `gpu` and `search` endowments.
 
 ## Scope
 
 | In scope | Entry point |
 | :--- | :--- |
-| Eisenberg–Gale Linear Fisher market clearing via Zhang (2011) proportional response | `FisherMarket::new`, `FisherMarket::clear_linear`, `AgentDemand::new` |
-| Exact Leontief Fisher market clearing (weighted Dominant Resource Fairness) via Pairwise Frank–Wolfe dual simplex steps | `FisherMarket::clear_leontief`, `AgentDemand::new` |
-| Constant Elasticity of Substitution (`CES`, $\rho_i < 1$, including the $\rho_i = 0$ Cobb–Douglas limit) Fisher market clearing via damped proportional response | `FisherMarket::clear_ces`, `CesAgentDemand::new` |
-| Multi-endowment Arrow–Debreu Cobb–Douglas general-equilibrium exchange clearing | `clear_arrow_debreu`, `ExchangeAgent::new` |
+| Eisenberg-Gale Linear Fisher market clearing via Zhang (2011) proportional response | `FisherMarket::new`, `FisherMarket::clear_linear`, `AgentDemand::new` |
+| Exact Leontief Fisher market clearing (weighted Dominant Resource Fairness) via Pairwise Frank-Wolfe dual simplex steps | `FisherMarket::clear_leontief`, `AgentDemand::new` |
+| Constant Elasticity of Substitution (`CES`, $\rho_i < 1$, including the $\rho_i = 0$ Cobb-Douglas limit) Fisher market clearing via damped proportional response | `FisherMarket::clear_ces`, `CesAgentDemand::new` |
+| Multi-endowment Arrow-Debreu Cobb-Douglas general-equilibrium exchange clearing | `clear_arrow_debreu`, `ExchangeAgent::new` |
 | Equilibrium diagnostics and relative KKT / duality optimality certificates (`0.0` at exact equilibrium; large when iteration-capped) | `MarketEquilibrium` (`prices`, `allocations`, `utilities`, `nash_social_welfare`, `max_excess_demand`, `walras_law_residual`, `envy_free`, `max_envy_ratio`, `converged`, `kkt_gap`) |
 | Deterministic binary snapshots (`WL01`) and Python `pickle` support | `FisherMarket::to_bytes`, `FisherMarket::from_bytes` |
 | Pre-registered full-stack 11-crate autonomous economy simulation & exact $2^{11} = 2{,}048$-coalition Shapley ablation | [`benchmarks/SCENARIO.md`](./benchmarks/SCENARIO.md), [`benchmarks/bench_full_agent_economy.py`](./benchmarks/bench_full_agent_economy.py), [`benchmarks/bench_crate_ablation.py`](./benchmarks/bench_crate_ablation.py) |
@@ -81,7 +81,7 @@ The example is [`crates/walras/examples/quickstart.rs`](./crates/walras/examples
 
 Single-resource schedulers fail when agent teams simultaneously demand **complementary bundles** of LLM input tokens, GPU sandbox seconds, tool rate-limit slots, and human review bandwidth ($\min_j x_{ij} / a_{ij}$). Static per-resource quotas strand bottleneck-coupled slack, while sequential single-resource auctions miss cross-resource general-equilibrium shadow prices.
 
-Named after **Léon Walras** (1874), `walras` solves exact **Eisenberg–Gale (1959) Linear, Leontief, and CES Fisher Markets** (including weighted **Dominant Resource Fairness**, Ghodsi et al. 2011) via Pairwise Frank–Wolfe simplex drop steps and damped proportional response, plus **Arrow–Debreu (1954) Cobb–Douglas exchange**, guaranteeing Pareto optimality, exact Walras's Law ($\sum_j p_j S_j = \sum_i B_i$), weighted envy-freeness (`CEEIF`), and an explicit KKT optimality gap (`kkt_gap`).
+Named after **Léon Walras** (1874), `walras` solves exact **Eisenberg-Gale (1959) Linear, Leontief, and CES Fisher Markets** (including weighted **Dominant Resource Fairness**, Ghodsi et al. 2011) via Pairwise Frank-Wolfe simplex drop steps and damped proportional response, plus **Arrow-Debreu (1954) Cobb-Douglas exchange**, guaranteeing Pareto optimality, exact Walras's Law ($\sum_j p_j S_j = \sum_i B_i$), weighted envy-freeness (`CEEIF`), and an explicit KKT optimality gap (`kkt_gap`).
 
 ![walras 11-crate general equilibrium money shot](./assets/money-shot.svg)
 
@@ -175,12 +175,12 @@ fn main() -> Result<(), walras::WalrasError> {
 
 ## Mathematical Specification
 
-1. **Eisenberg–Gale Convex Program (Linear, Leontief DRF & CES Fisher Markets):**
+1. **Eisenberg-Gale Convex Program (Linear, Leontief DRF & CES Fisher Markets):**
    Given resource supplies $S_j > 0$ and buyer budgets $B_i > 0$, competitive Fisher equilibrium maximizes budget-weighted Nash Social Welfare:
    $$\max_{x \ge 0} \sum_{i=1}^n B_i \ln u_i(x_i) \quad \text{s.t.} \quad \sum_{i=1}^n x_{ij} \le S_j \;\;\forall j$$
    - **Linear (`clear_linear`):** $u_i(x_i) = \sum_j v_{ij} x_{ij}$, solved via Zhang (2011) proportional response $b_{ij}^{(t+1)} = B_i \frac{v_{ij} x_{ij}^{(t)}}{u_i(x_i^{(t)})}$.
-   - **Leontief / Weighted DRF (`clear_leontief`):** $u_i(x_i) = \min_{j : a_{ij} > 0} \frac{x_{ij}}{a_{ij}}$, solved via Pairwise Frank–Wolfe with exact line search and away/drop steps on the dual price simplex ($p_j = 0$ on non-bottleneck slack resources).
-   - **CES (`clear_ces`):** $u_i(x_i) = \big(\sum_j \alpha_{ij} x_{ij}^{\rho_i}\big)^{1/\rho_i}$ for $\rho_i < 1$ (with the $\rho_i \to 0$ limit reducing smoothly to Cobb–Douglas), solved via geometrically damped proportional response so strongly complementary regimes ($\rho_i \le -1$) converge cleanly without period-2 oscillation.
+   - **Leontief / Weighted DRF (`clear_leontief`):** $u_i(x_i) = \min_{j : a_{ij} > 0} \frac{x_{ij}}{a_{ij}}$, solved via Pairwise Frank-Wolfe with exact line search and away/drop steps on the dual price simplex ($p_j = 0$ on non-bottleneck slack resources).
+   - **CES (`clear_ces`):** $u_i(x_i) = \big(\sum_j \alpha_{ij} x_{ij}^{\rho_i}\big)^{1/\rho_i}$ for $\rho_i < 1$ (with the $\rho_i \to 0$ limit reducing smoothly to Cobb-Douglas), solved via geometrically damped proportional response so strongly complementary regimes ($\rho_i \le -1$) converge cleanly without period-2 oscillation.
 2. **Arrow-Debreu Cobb-Douglas Exchange (`clear_arrow_debreu`):**
    Each agent $i$ brings initial endowment $\omega_{ij} \ge 0$ ($S_j = \sum_i \omega_{ij} > 0$) and preference shares $\alpha_{ij}$ ($\sum_j \alpha_{ij} = 1$). Equilibrium prices satisfy the spending-power fixed point $p = M^T p$ normalized to $\sum_j p_j S_j = 1$, yielding $x_{ij}^* = \alpha_{ij} \frac{\sum_k p_k \omega_{ik}}{p_j}$.
 3. **Walras's Law, Weighted Envy-Freeness (`CEEIF`) & `kkt_gap`:**
@@ -194,12 +194,12 @@ fn main() -> Result<(), walras::WalrasError> {
 | :--- | :--- | :--- |
 | `AgentDemand` | `(id, budget, weights)` | Buyer budget $B_i > 0$ and resource valuations/recipe weights $w_{ij} \ge 0$ for Linear and Leontief Fisher markets. |
 | `CesAgentDemand` | `(id, budget, weights, rho)` | Buyer budget $B_i > 0$, positive weights $\alpha_{ij}$, and substitution parameter $\rho_i < 1$ for CES Fisher markets. |
-| `ExchangeAgent` | `(id, endowments, preferences)` | Agent endowment vector $\omega_i$ and Cobb–Douglas preference weights $\alpha_i$ for Arrow–Debreu exchange. |
+| `ExchangeAgent` | `(id, endowments, preferences)` | Agent endowment vector $\omega_i$ and Cobb-Douglas preference weights $\alpha_i$ for Arrow-Debreu exchange. |
 | `FisherMarket` | `(supplies, max_iter=1000, tol=1e-10)` | Multi-resource Fisher market solver (`to_bytes` / `from_bytes` / `pickle`). |
-| `market.clear_linear` | `(buyers) -> MarketEquilibrium` | Eisenberg–Gale Linear Fisher equilibrium via proportional response. |
-| `market.clear_leontief` | `(buyers) -> MarketEquilibrium` | Exact Leontief / weighted Dominant Resource Fairness (`DRF`) equilibrium via Pairwise Frank–Wolfe. |
+| `market.clear_linear` | `(buyers) -> MarketEquilibrium` | Eisenberg-Gale Linear Fisher equilibrium via proportional response. |
+| `market.clear_leontief` | `(buyers) -> MarketEquilibrium` | Exact Leontief / weighted Dominant Resource Fairness (`DRF`) equilibrium via Pairwise Frank-Wolfe. |
 | `market.clear_ces` | `(buyers) -> MarketEquilibrium` | Constant Elasticity of Substitution ($\rho_i < 1$) Fisher equilibrium via damped proportional response. |
-| `clear_arrow_debreu` | `(agents, max_iter=600, tol=1e-12) -> MarketEquilibrium` | Multi-endowment Cobb–Douglas Walrasian exchange equilibrium. |
+| `clear_arrow_debreu` | `(agents, max_iter=600, tol=1e-12) -> MarketEquilibrium` | Multi-endowment Cobb-Douglas Walrasian exchange equilibrium. |
 | `MarketEquilibrium` | result struct / class | Exposes `prices`, `allocations`, `utilities`, `nash_social_welfare`, `max_excess_demand`, `walras_law_residual`, `envy_free`, `max_envy_ratio`, `iterations`, `converged`, and `kkt_gap`. |
 
 ---
@@ -220,7 +220,7 @@ Median dW vs best_OFF across rates: +1659.5 | Worst-cell dW: +1333.2
 ```
 
 <!-- bench-provenance:start -->
-> **Library / wall time (central `r = 0.12` cell):** median **104.04 ms** (IQR 95.73–111.12 ms) over 5 runs · Linux x86_64 (shared VM) · Python 3.12.3 · measured at parent `115d3d3` · outcome lines verified identical across all runs · [raw sweep](./benchmarks/results/economy_sweep.json) · [ablation](./benchmarks/results/crate_ablation.json) · [latest.json](./benchmarks/results/latest.json)
+> **Library / wall time (central `r = 0.12` cell):** median **104.04 ms** (IQR 95.73 to 111.12 ms) over 5 runs · Linux x86_64 (shared VM) · Python 3.12.3 · measured at parent `115d3d3` · outcome lines verified identical across all runs · [raw sweep](./benchmarks/results/economy_sweep.json) · [ablation](./benchmarks/results/crate_ablation.json) · [latest.json](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 | Deceptive rate | `ALL_ON` welfare | Best `OFF` welfare ($c^* = 0.80$) | $\Delta W$ | Exploits `ON` / best `OFF` |
@@ -239,9 +239,9 @@ Median $\Delta W$ across rates: **+1659.5**. Worst cell: **+1333.2**. `ALL_ON` w
 
 ## Equilibrium Certificates and CES Clearing (0.4.0)
 
-Every solver exports a `kkt_gap` certificate on `MarketEquilibrium`: a relative KKT residual at the returned state, where `0.0` is an exact equilibrium. For the Fisher solvers it is the worst buyer's relative bang-per-buck / duality gap (no buyer could gain more than that fraction by re-optimizing at the returned prices); for Arrow–Debreu it is the final fixed-point share movement. A run that hits its iteration cap reports a large `kkt_gap` instead of silently passing, and [`crates/walras/tests/phase2_ces.rs`](./crates/walras/tests/phase2_ces.rs) asserts the certificate is small exactly when the solver converges and large when iteration-capped.
+Every solver exports a `kkt_gap` certificate on `MarketEquilibrium`: a relative KKT residual at the returned state, where `0.0` is an exact equilibrium. For the Fisher solvers it is the worst buyer's relative bang-per-buck / duality gap (no buyer could gain more than that fraction by re-optimizing at the returned prices); for Arrow-Debreu it is the final fixed-point share movement. A run that hits its iteration cap reports a large `kkt_gap` instead of silently passing, and [`crates/walras/tests/phase2_ces.rs`](./crates/walras/tests/phase2_ces.rs) asserts the certificate is small exactly when the solver converges and large when iteration-capped.
 
-`FisherMarket.clear_ces` clears CES Fisher markets, $u_i(x) = (\sum_j \alpha_{ij} x_j^{\rho_i})^{1/\rho_i}$ with per-buyer $\rho_i < 1$ ($\rho_i = 0$ is the Cobb–Douglas limit, whose closed-form prices the test suite checks to machine precision), via damped proportional response. Raw proportional response enters a limit cycle on strongly complementary markets (at $\rho = -2$ its gap stalls at `0.297` forever), whereas the geometrically damped update shares the exact same fixed point and converges in tens of iterations.
+`FisherMarket.clear_ces` clears CES Fisher markets, $u_i(x) = (\sum_j \alpha_{ij} x_j^{\rho_i})^{1/\rho_i}$ with per-buyer $\rho_i < 1$ ($\rho_i = 0$ is the Cobb-Douglas limit, whose closed-form prices the test suite checks to machine precision), via damped proportional response. Raw proportional response enters a limit cycle on strongly complementary markets (at $\rho = -2$ its gap stalls at `0.297` forever), whereas the geometrically damped update shares the exact same fixed point and converges in tens of iterations.
 
 ---
 
@@ -268,4 +268,4 @@ Each library implements one mechanism for one decision an autonomous agent syste
 
 ## License
 
-MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT License. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
