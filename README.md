@@ -1,6 +1,6 @@
 <div align="center">
 
-![walras: Multi-Resource Fisher DRF & Walrasian General Equilibrium](./assets/banner.jpg)
+![walras, market clearing for shared GPU, context, and review budgets](./assets/banner.jpg)
 
 # walras
 

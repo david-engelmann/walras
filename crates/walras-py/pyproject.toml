@@ -5,12 +5,12 @@ build-backend = "maturin"
 [project]
 name = "walras"
 version = "0.4.0"
-description = "General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
+description = "Market-clearing allocation for shared GPU, context, and review budgets across competing AI agent teams"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
 authors = [{ name = "David Engelmann" }]
-keywords = ["general-equilibrium", "fisher-market", "agent-economics", "tatonnement", "resource-allocation"]
+keywords = ["ai-agents", "multi-agent", "resource-allocation", "market-clearing", "equilibrium"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

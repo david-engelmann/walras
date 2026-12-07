@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for walras: General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
+description = "Python bindings for walras: market-clearing allocation for shared GPU, context, and review budgets across competing AI agent teams"
 publish = false
 
 [lib]

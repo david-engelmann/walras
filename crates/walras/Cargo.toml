@@ -6,9 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/walras"
-description = "General-equilibrium Eisenberg-Gale Fisher markets and multi-budget tatonnement for agent fleets"
+description = "Market-clearing allocation for shared GPU, context, and review budgets across competing AI agent teams"
 readme = "../../README.md"
-keywords = ["general-equilibrium", "fisher-market", "economics", "tatonnement", "convex-optimization"]
+keywords = ["ai-agents", "multi-agent", "resource-allocation", "market-clearing", "equilibrium"]
 categories = ["algorithms", "mathematics", "science"]
 
 [dependencies]

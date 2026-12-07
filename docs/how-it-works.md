@@ -50,7 +50,7 @@ Solving the two linear equations gives $p_{\text{gpu}} = \frac{29}{5{,}700} \app
 
 ## Check it yourself
 
-With the environment from the README's [Python install](../README.md#python-build-from-a-clone) active, run:
+With the environment from the README's [Python install](../README.md#install--docs) active, run:
 
 ```python
 import walras
