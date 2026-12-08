@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for walras: market-clearing allocation for shared GPU, context, and review budgets across competing AI agent teams"
+description = "Python bindings for walras: share GPU, token, and review budgets across agent teams"
 publish = false
 
 [lib]
