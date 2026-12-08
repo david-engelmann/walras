@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for walras: share GPU, token, and review budgets across agent teams"
+description = "Python bindings for walras: allocate shared GPU, token, and review budgets across agent teams using Fisher market equilibrium"
 publish = false
 
 [lib]
