@@ -2,6 +2,13 @@
 
 This folder documents the `walras` crate, its Python bindings, and its full-stack 11-crate general-equilibrium simulation. Every page names the types and functions in [`crates/walras/src/lib.rs`](../crates/walras/src/lib.rs) that implement each solver.
 
+## Install
+
+```sh
+pip install walras   # Python 3.9+ (prebuilt wheels)
+cargo add walras   # Rust
+```
+
 | Page | What it covers |
 | :--- | :--- |
 | [api.md](./api.md) | Every public type and solver, its parameters, defaults, equilibrium fields, `kkt_gap` certificates, and errors |

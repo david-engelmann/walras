@@ -28,6 +28,11 @@ All notable changes to `walras` are documented in this file.
   `from_bytes` fuzz that must never panic. Test counts: **12 Rust**
   (2 unit + 10 integration), **10 Python**.
 
+## [0.4.2] - 2026-12-09
+
+### Documentation
+- Added one-line `pip install walras` and `cargo add walras` install commands to the top of the `README.md` quickstart, `docs/README.md`, and `docs.rs` crate docs.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

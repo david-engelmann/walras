@@ -44,6 +44,11 @@ Giving every agent team an equal static split of GPU seconds, context tokens, an
 
 ## 30-Second Quickstart
 
+```sh
+pip install walras   # Python 3.9+ (prebuilt wheels)
+cargo add walras   # Rust
+```
+
 **Rust:**
 
 ```sh

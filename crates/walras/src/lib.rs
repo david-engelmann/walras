@@ -4,6 +4,14 @@
 //! Leontief Fisher market clearing (weighted Dominant Resource Fairness with exact shadow prices),
 //! and Arrow–Debreu (1954) multi-endowment exchange equilibrium for autonomous agent fleets.
 //!
+//! # Install
+//!
+//! ```sh
+//! cargo add walras
+//! ```
+//!
+//! Python bindings are available via `pip install walras` (`import walras`).
+//!
 //! # Quickstart
 //!
 //! ```rust
