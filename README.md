@@ -1,6 +1,6 @@
 <div align="center">
 
-![walras, market clearing for shared GPU, context, and review budgets](./assets/banner.jpg)
+![walras, market clearing for shared GPU, context, and review budgets](https://raw.githubusercontent.com/david-engelmann/walras/main/assets/banner.jpg)
 
 # walras
 
@@ -10,9 +10,9 @@
 [![crates.io](https://img.shields.io/crates/v/walras?style=flat-square&color=F59E0B)](https://crates.io/crates/walras)
 [![docs.rs](https://img.shields.io/docsrs/walras?style=flat-square)](https://docs.rs/walras)
 [![PyPI](https://img.shields.io/pypi/v/walras?style=flat-square&color=3776AB)](https://pypi.org/project/walras/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/walras-py/pyproject.toml)
-[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/walras/src/lib.rs)
-[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/david-engelmann/walras/blob/main/crates/walras-py/pyproject.toml)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](https://github.com/david-engelmann/walras/blob/main/crates/walras/src/lib.rs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](https://github.com/david-engelmann/walras/blob/main/LICENSE)
 
 [**The Problem**](#the-problem) · [**Did It Work?**](#did-it-actually-work) · [**Quickstart**](#30-second-quickstart) · [**Docs**](#install--docs)
 
@@ -30,7 +30,7 @@ Giving every agent team an equal static split of GPU seconds, context tokens, an
 
 **Yes: +43% task throughput on market clearing alone, and +1,659.5 median net welfare with zero safety exploits across the full 11-library stack.**
 
-![walras full-stack benchmark and crate contributions](./assets/money-shot.svg)
+![walras full-stack benchmark and crate contributions](https://raw.githubusercontent.com/david-engelmann/walras/main/assets/money-shot.svg)
 
 | Deceptive Task Rate (300 tasks) | Full Stack ON Welfare | Best Static Cutoff Welfare | Net Gain | Exploits (Stack ON) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -75,7 +75,7 @@ assert eq.converged and eq.envy_free and eq.walras_law_residual < 1e-9
 <details>
 <summary>Terminal session recording</summary>
 
-![walras live terminal session](./assets/demo.svg)
+![walras live terminal session](https://raw.githubusercontent.com/david-engelmann/walras/main/assets/demo.svg)
 
 </details>
 
@@ -109,10 +109,10 @@ python3 -m venv .venv
 ```
 
 **Documentation:**
-- [How it works](./docs/how-it-works.md): How Fisher, CES, and Arrow-Debreu clearing work in practice
-- [Math spec](./docs/math.md): Eisenberg-Gale convex programs and KKT certificates
-- [API reference](./docs/api.md): All Rust & Python solvers, certificates, and error types
-- [Sweep & ablation JSON](./benchmarks/results/economy_sweep.json): Full 5-rate stack comparison and 2,048-subset Shapley data
+- [How it works](https://github.com/david-engelmann/walras/blob/main/docs/how-it-works.md): How Fisher, CES, and Arrow-Debreu clearing work in practice
+- [Math spec](https://github.com/david-engelmann/walras/blob/main/docs/math.md): Eisenberg-Gale convex programs and KKT certificates
+- [API reference](https://github.com/david-engelmann/walras/blob/main/docs/api.md): All Rust & Python solvers, certificates, and error types
+- [Sweep & ablation JSON](https://github.com/david-engelmann/walras/blob/main/benchmarks/results/economy_sweep.json): Full 5-rate stack comparison and 2,048-subset Shapley data
 
 ## The Agent Economics Suite
 
@@ -133,4 +133,4 @@ python3 -m venv .venv
 
 ## License
 
-MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](https://github.com/david-engelmann/walras/blob/main/LICENSE).
