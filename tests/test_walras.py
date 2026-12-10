@@ -219,4 +219,4 @@ def test_ces_rho_validation() -> None:
 def test_version() -> None:
     import walras
     assert isinstance(walras.__version__, str)
-    assert walras.__version__ == "0.4.2"
+    assert walras.__version__ == "0.4.3"
