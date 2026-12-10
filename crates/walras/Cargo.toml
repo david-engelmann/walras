@@ -6,7 +6,6 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/walras"
-homepage = "https://github.com/david-engelmann/walras"
 description = "Allocate shared GPU, token, and review budgets across agent teams using Fisher market equilibrium"
 readme = "../../README.md"
 keywords = ["ai-agents", "multi-agent", "resource-allocation", "market-clearing", "equilibrium"]
