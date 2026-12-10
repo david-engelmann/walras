@@ -28,19 +28,23 @@ Giving every agent team an equal static split of GPU seconds, context tokens, an
 
 ## Did It Actually Work?
 
-**Yes: +43% task throughput on market clearing alone, and +1,659.5 median net welfare with zero safety exploits across the full 11-library stack.**
+**Verdict: Loss on raw task count vs exact Integer Program (`136` vs `160` tasks; `-24`), and Tie on full-stack welfare once equal-split starvation and synthetic OFF penalties are removed (`+127.6`, range `-190.9` to `+760.9`, signs `-+-+-`). Role: reference / teaching implementation of Fisher equilibrium.**
 
-![walras full-stack benchmark and crate contributions](https://raw.githubusercontent.com/david-engelmann/walras/main/assets/money-shot.svg)
+![walras vs exact integer program and clean stack baseline](https://raw.githubusercontent.com/david-engelmann/walras/main/assets/money-shot.svg)
 
-| Deceptive Task Rate (300 tasks) | Full Stack ON Welfare | Best Static Cutoff Welfare | Net Gain | Exploits (Stack ON) |
+> **Quarantine note:** The legacy `3.87x` welfare headline (`0` vs `32` exploits) is permanently quarantined suite-wide and must not be cited.
+
+In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann/scalepan/blob/main/docs/results.md) (5 fixed SplitMix64 seeds `[20261129..20261204]`, `walras/benchmarks/economy.py` data):
+
+| Comparison (Strongest Simple Baseline) | `walras` | Strongest Baseline | Margin (5-Seed Spread) | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| `4%` adversarial | **2,900.4** | 1,090.2 (`c*=0.8`) | **+1,810.2** | **0** |
-| `12%` (central cell) | **2,361.9** | 702.4 (`c*=0.8`) | **+1,659.5** | **0** |
-| `20%` adversarial | **1,738.6** | 405.4 (`c*=0.8`) | **+1,333.2** | **0** |
+| **Task Allocation Throughput** vs Exact IP | 136 tasks (`33+56+27+20`) | **160 tasks** (`0+104+48+8`) | **`-24` tasks** (`-24` to `-24`, `-----`) | **Loss** |
+| **Stack Welfare (Isolated, `r=0.12`)** vs IP-160 + every check | +3,030.6 | +2,903.0 *(strongest of IP check / OFF)* | **`+127.6`** (`-190.9` to `+760.9`, `-+-+-`) | **Tie** |
+| **Stack Welfare (With Sec 5 synthetic penalties, `r=0.12`)** vs 95-task OFF | +3,030.6 | +1,500.8 *(equal-split 95 tasks)* | `+1,529.8` (`+1,191.5` to `+1,896.6`, `+++++`) | Conditional |
 
-**What the 2,048-subset ablation revealed:**
-- **Positive drivers (`crate_ablation.json` at `12%`):** Market resource clearing (`walras +875.1`), judge aggregation (`brierbook +259.6`), procurement (`vickrey +227.2`), DAG pruning (`harsanyi +219.4`), search (`weitzman +164.8`), context packing (`kantor +114.7`), and lock matching (`deror +104.2`).
-- **Safety costs in this scenario:** `wald` stayed idle on clean tasks (`0.0`), while `chow` (`-15.2`) and `pigou` (`-293.9`) charged real verification/congestion safety taxes that reduce raw clean-task throughput in exchange for `0` exploits.
+**Why the old stack margin collapsed (Assumptions):**
+- **Fairness vs throughput trade-off:** `walras` enforces equal-budget Leontief fairness across all 4 teams (`136` tasks vs `95` for equal resource quarter-split), whereas an unconstrained Integer Program packs `160` tasks by zeroing `backend` (`+24` tasks).
+- **Synthetic baseline penalties (`walras` SCENARIO Section 5):** The previous `+1,659.5` stack gap relied on starving `ALL_OFF` to `95` equal-split tasks AND charging OFF synthetic penalties (`0.75x` shirking, `1.25x` spam, congestion retries, lock delay). With clean isolated costs and an IP-160 allocator running unconditional checks on every task, the margin flips sign on `2/5` seeds (`-+-+-`).
 
 ## 30-Second Quickstart
 
